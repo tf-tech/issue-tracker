@@ -95,6 +95,13 @@ Modern, self-hosted issue tracker with Kotlin/Spring Boot backend and Next.js fr
 - Indexed database queries
 - Client-side filtering where possible
 
+### 🤖 AI Agent Access (MCP)
+
+- Every board, task and category action available as an MCP tool, administration included
+- Streamable HTTP endpoint at `/mcp`, protocol revision `2025-11-25`
+- Deletions ask you for confirmation before they run
+- See [docs/MCP.md](docs/MCP.md)
+
 ## Project Structure
 
 ```
@@ -107,6 +114,7 @@ issue-tracker/
 │       │   ├── repository/      # R2DBC repositories
 │       │   ├── service/         # Business logic
 │       │   ├── web/             # REST controllers
+│       │   ├── mcp/             # MCP server, tools and confirmation guard
 │       │   └── exception/       # Custom exceptions
 │       └── resources/
 │           ├── db/migration/    # Flyway SQL migrations (V1__, V2__, ...)
@@ -125,9 +133,10 @@ issue-tracker/
 │   └── next.config.mjs          # Static export config
 ├── gradlew                      # Gradle wrapper
 ├── build.gradle.kts             # Root build config
+├── docs/MCP.md                  # MCP endpoint reference
 ├── CLAUDE.md                    # Development guidelines
 ├── FEATURES.md                  # Detailed feature documentation
-└── openapi.json                 # API specification
+└── openapi.json                 # REST API specification
 ```
 
 ## Installation
@@ -350,6 +359,18 @@ PATCH  /api/backlog-categories/{id}                  # Update category
 DELETE /api/backlog-categories/{id}                  # Delete category
 ```
 
+### MCP Endpoint
+
+Besides REST, the same actions are available over the Model Context Protocol, so an AI
+agent can drive the tracker directly:
+
+```bash
+claude mcp add --transport http issue-tracker http://localhost:8080/mcp
+```
+
+19 tools cover boards, tasks and backlog categories. Destructive ones ask for
+confirmation first. Full reference: [docs/MCP.md](docs/MCP.md).
+
 ### Example Requests
 
 **Create Board:**
@@ -463,6 +484,15 @@ pkill -f gradle
 - `CORS_ALLOWED_ORIGINS` - **Required for production** - Comma-separated allowed origins (e.g., `https://yourdomain.com,https://www.yourdomain.com`)
 - `SERVER_PORT` - Server port (default: `8080`)
 - `LOGGING_LEVEL_ROOT` - Log level (default: `INFO`)
+
+**MCP Configuration** (see [docs/MCP.md](docs/MCP.md)):
+
+- `MCP_ENABLED` - Register the MCP endpoint (default: `true`)
+- `MCP_AUTH_TOKEN` - Bearer token for the MCP endpoint. Empty means no authentication —
+  set it whenever the endpoint is reachable from outside the host
+- `MCP_ALLOWED_ORIGINS` - Accepted `Origin` values (default: `http://localhost:*`)
+- `MCP_ALLOWED_HOSTS` - Accepted `Host` values (default: `localhost:*,127.0.0.1:*`).
+  **Required when deploying under a domain**, otherwise MCP requests fail with 421
 
 **Java Version:**
 
@@ -647,7 +677,8 @@ see `.github/workflows/README.md`.
 - **CLAUDE.md** - Development guidelines, architecture patterns, gotchas
 - **FEATURES.md** - Detailed feature descriptions and workflows
 - **RELEASE.md** - Versioning scheme and release process
-- **openapi.json** - Complete API specification (OpenAPI 3.0)
+- **docs/MCP.md** - MCP endpoint: tool catalogue, configuration, security
+- **openapi.json** - Complete REST API specification (OpenAPI 3.0)
 - **.github/workflows/README.md** - CI/CD pipeline details
 
 ## Code Quality
@@ -670,6 +701,9 @@ see `.github/workflows/README.md`.
 **Production Requirements:**
 
 - ⚠️ **Set `CORS_ALLOWED_ORIGINS`** environment variable
+- ⚠️ **Set `MCP_AUTH_TOKEN`** if the MCP endpoint stays enabled — it offers full
+  administration including cascading deletes, and is unauthenticated by default. Set
+  `MCP_ENABLED=false` if you don't need it
 - Add authentication using **opaque, server-side session tokens** — revocable, with no
   claims exposed to the client. JWTs are deliberately not used as session tokens.
 - Enable HTTPS

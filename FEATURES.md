@@ -341,6 +341,26 @@ try {
 - Input sanitization at API boundaries
 - Constraint violations return clear error messages
 
+### MCP Endpoint (AI Agent Access)
+
+Everything the REST API offers is also available over the Model Context Protocol, so an
+AI assistant can work with the tracker directly. Full reference: `docs/MCP.md`.
+
+- **Endpoint:** `/mcp`, Streamable HTTP, protocol revision `2025-11-25`
+- **19 tools**, administration included:
+  - Boards: `list_boards`, `get_board`, `create_board`, `update_board`, `delete_board`
+  - Tasks: `list_tasks`, `get_task`, `create_task`, `update_task`, `move_task`,
+    `delete_task`, `search_tasks`, `search_tasks_global`, `list_tags`
+  - Categories: `list_backlog_categories`, `get_backlog_category`,
+    `create_backlog_category`, `update_backlog_category`, `delete_backlog_category`
+- **Confirmation before deletion:** destructive tools ask the user through the client's
+  own dialog, showing exactly what would be lost — e.g. "Delete board \"Roadmap\"
+  including 12 task(s) and 3 backlog categories". Declining leaves everything untouched.
+- **Same business rules as REST:** the tools call the same services as the controllers,
+  so validation cannot drift apart between the two entry points.
+- **Guarded:** origin and host validation against DNS rebinding, plus an optional bearer
+  token.
+
 ---
 
 ## Security Features

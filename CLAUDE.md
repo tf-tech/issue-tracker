@@ -256,6 +256,7 @@ issue-tracker/
 │       │   │   ├── repository/      # R2DBC repositories
 │       │   │   ├── service/         # Business logic
 │       │   │   ├── web/             # Controllers (REST endpoints)
+│       │   │   ├── mcp/             # MCP server (tools, support, config)
 │       │   │   └── exception/       # Custom exceptions
 │       │   └── resources/
 │       │       ├── application.yml       # Base config
@@ -304,6 +305,28 @@ issue-tracker/
 
 - **Usage:** Call `.withPersistedFlag()` after loading from DB in service layer
 - **Reason:** Prevents UPDATE errors on existing entities
+
+### Backend: MCP as a Second Transport
+
+The MCP endpoint (`/mcp`, see `docs/MCP.md`) exposes all 19 actions as tools. It is a
+transport alongside REST, **not** a second implementation:
+
+```
+McpToolRegistry ── BoardTools / TaskTools / BacklogCategoryTools
+                     └─> the same BoardService / TaskService / BacklogCategoryService
+                         the controllers use
+```
+
+- **Never duplicate business logic in a tool.** A tool parses arguments, calls a service
+  and renders the result. Validation belongs in the service, where REST benefits too.
+- **Adding a tool:** add it to the matching `McpToolProvider` in `mcp/tools/`, extend
+  that provider's test, and update the catalogue in `docs/MCP.md` and `FEATURES.md`.
+  `McpToolRegistryTest` pins the total count, so it fails until the docs catch up.
+- **`ToolBehaviour` drives the MCP annotations.** Pick `READ_ONLY`, `CREATE`, `UPDATE` or
+  `DELETE` — the factory derives `readOnlyHint`, `destructiveHint` and `idempotentHint`
+  so a tool cannot claim to be read-only while it writes.
+- **Descriptions are the runtime contract.** They are all an agent sees when choosing a
+  tool, so gotchas belong in the description, not only in the docs.
 
 ### Frontend: Static Export with Backend Serving
 
@@ -511,6 +534,26 @@ sleep 8 && curl -s http://localhost:8080/api/boards | jq
 - ⚠️ **Mutable `new` flag** in Persistable entities (not `val`)
 - ⚠️ **Reactive Flows** - Use `.collect {}` not `.forEach {}`
 
+### MCP
+
+- ⚠️ **Declare MCP beans in `McpServerConfig`, never `@Component`** - a component-scanned
+  `WebFilter` gets pulled into `@WebFluxTest` slices, where the MCP configuration (and
+  therefore `McpProperties`) is not loaded — every controller test then fails on context
+  startup. Explicit beans also make `mcp.enabled=false` remove the feature completely.
+- ⚠️ **The transport must stay stateful** - `WebFluxStreamableServerTransportProvider`,
+  not `WebFluxStatelessServerTransport`. Confirmation dialogs are server-initiated
+  requests and need a channel back to the client.
+- ⚠️ **`update_task` re-reads the backlog category** - `TaskService.updateTask` clears
+  `backlogCategoryId` whenever `position` is sent without one (that is how drag & drop
+  detaches a task). The tool therefore reads the current category back unless the caller
+  explicitly sent `null`, so a pure reorder does not silently lose it.
+- ⚠️ **Elicitation beats the `confirm` argument** - a model can set `confirm` itself, so
+  whenever the client can show a dialog, the dialog wins. `confirm` exists only for
+  clients without the elicitation capability.
+- ⚠️ **Host validation is off by default only for localhost** - `mcp.allowed-hosts`
+  defaults to localhost patterns, so a deployment under a real domain rejects every MCP
+  request with 421 until `MCP_ALLOWED_HOSTS` is set (or cleared behind a proxy).
+
 ### Frontend
 
 - ⚠️ **Detaching a category needs an explicit `null`** - `PATCH /tasks/{id}` cannot
@@ -586,6 +629,14 @@ sleep 8 && curl -s http://localhost:8080/api/boards | jq
 - **JUnit 5** with `kotlinx-coroutines-test` for suspending code
 - **Repository tests** run against a real PostgreSQL instance via `io.zonky.test:embedded-postgres` (no Docker daemon required); see `config/TestcontainersConfiguration.kt`
 - **Controller tests** use `WebTestClient`
+- **MCP tests** drive the endpoint with the SDK's own client
+  (`McpServerIntegrationTest`), so the handshake, the negotiated protocol revision and a
+  live confirmation dialog are covered rather than just the handlers
+- ⚠️ **Give every test an explicit `Unit` return type.** A Kotlin expression body ending
+  in `verify(mock).method()` returns the mock's return type, and JUnit 5 silently skips
+  test methods that do not return void — the test looks green because it never ran.
+  Write `fun \`does something\`(): Unit = runBlocking { … }`. Cross-check the counts in
+`backend/build/test-results/test/\*.xml`against the`@Test` methods when in doubt.
 - Run: `./gradlew test` — reports in `backend/build/reports/tests/`
 
 ### Frontend

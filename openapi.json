@@ -2,7 +2,7 @@
   "openapi": "3.0.3",
   "info": {
     "title": "Issue Tracker API",
-    "description": "RESTful API for managing boards, tasks, and backlog categories in the Issue Tracker application.",
+    "description": "RESTful API for managing boards, tasks, and backlog categories in the Issue Tracker application.\n\nThe same actions are also available over the Model Context Protocol at POST /mcp (Streamable HTTP, JSON-RPC 2.0), which is outside the scope of this REST specification. See docs/MCP.md for the tool catalogue, configuration and security notes.",
     "version": "1.0.0",
     "contact": {
       "name": "TFSolution Development Team"
