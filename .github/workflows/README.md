@@ -21,18 +21,22 @@ Runs on every push and PR:
 
 - ✅ Checkout code
 - ✅ Set up Java 21 (Temurin) and Node.js 24
+- ✅ Start a PostgreSQL 16 service for the end-to-end run
 - ✅ Install frontend dependencies (`npm ci`)
+- ✅ Check frontend types (`npm run type-check`)
 - ✅ Run frontend linting (`npm run lint`)
-- ✅ Run frontend tests (`npm test -- --run`)
+- ✅ Run frontend unit tests (`npm test -- --run`)
 - ✅ Build frontend (`npm run build`)
 - ✅ Run backend tests (`./gradlew test`)
 - ✅ Build complete application (`./gradlew clean build -x test`)
-- ✅ Upload test reports as artifacts
+- ✅ Run end-to-end tests (`npm run test:e2e`), which start the backend themselves
+- ✅ Upload test reports as artifacts, plus the Playwright report and traces on failure
 - ✅ Upload JAR artifact
 
 **Artifacts** (retained 30 days):
 
 - `test-reports`: Backend test reports and frontend coverage
+- `playwright-report`: End-to-end report and failure traces (only on failure)
 - `issue-tracker-snapshot`: Built JAR file
 
 ##### 2. deploy-snapshot
@@ -177,6 +181,16 @@ curl http://localhost:8080/actuator/health
 - Review test reports in artifacts
 - Ensure Node.js version matches (24; `package.json` enforces `>=24`)
 
+### Build Fails on End-to-End Tests
+
+- Download the `playwright-report` artifact and open the trace of the failed test:
+  `npx playwright show-trace trace.zip` replays the run frame by frame
+- Reproduce locally with a database: `docker run -d -e POSTGRES_PASSWORD=postgres
+-e POSTGRES_USER=postgres -e POSTGRES_DB=issuetracker -p 5432:5432 postgres:16-alpine`,
+  then `npm run test:e2e`
+- Drag failures are usually about _where_ the pointer grabs the card, not about
+  the drag itself — see the comments in `e2e/helpers/drag.ts`
+
 ### Build Fails on Backend Tests
 
 - Check `./gradlew test` locally
@@ -203,9 +217,10 @@ curl http://localhost:8080/actuator/health
 
 ## Future Enhancements
 
-- [ ] Add Cypress E2E tests to CI (specs exist in `frontend/cypress/`)
-- [ ] Add accessibility tests with cypress-axe (spec exists, not wired into CI)
-- [ ] Add `npm run type-check` as a CI step
+- [x] Add end-to-end tests to CI (Playwright, `frontend/e2e/`)
+- [x] Add accessibility tests (axe-core, part of the end-to-end suite)
+- [x] Add `npm run type-check` as a CI step
+- [ ] Run the end-to-end suite against Firefox and WebKit as well
 - [ ] Add code coverage reporting
 - [ ] Add performance testing
 - [ ] Add security scanning (Trivy, Snyk)

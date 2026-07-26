@@ -439,7 +439,7 @@ try {
 
 - Backend: JUnit 5, repository tests against embedded PostgreSQL
 - Frontend: Vitest + Testing Library
-- End-to-end and accessibility: Cypress + cypress-axe
+- End-to-end and accessibility: Playwright + axe-core
 
 ### Code Quality
 
@@ -499,10 +499,10 @@ try {
 
 ### Technical Improvements
 
-- [x] End-to-end tests (Cypress, incl. cypress-axe accessibility checks)
+- [x] End-to-end tests (Playwright, incl. axe-core accessibility checks)
 - [x] Docker containerization (multi-stage image published to ghcr.io)
 - [x] CI/CD pipeline (build, test and release workflows)
-- [ ] Run the Cypress specs in CI
+- [x] Run the end-to-end specs in CI
 - [ ] API documentation UI (Swagger/OpenAPI)
 - [ ] Prometheus metrics
 - [ ] Database backups & restore

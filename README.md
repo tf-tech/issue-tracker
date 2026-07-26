@@ -30,7 +30,7 @@ Modern, self-hosted issue tracker with Kotlin/Spring Boot backend and Next.js fr
 
 - **JUnit 5** + embedded PostgreSQL - Backend unit and repository tests
 - **Vitest** + Testing Library - Frontend units, services and hooks
-- **Cypress** + cypress-axe - End-to-end and accessibility tests
+- **Playwright** + axe-core - End-to-end and accessibility tests
 
 ## Features
 
@@ -120,7 +120,7 @@ issue-tracker/
 │   ├── shared/                  # Cross-feature components, hooks, utils
 │   ├── core/                    # Error types and error boundary
 │   ├── types/                   # Shared type barrel (re-exports feature types)
-│   ├── cypress/                 # E2E and accessibility specs
+│   ├── e2e/                     # Playwright specs, fixtures and helpers
 │   ├── out/                     # Build output (→ backend/static)
 │   └── next.config.mjs          # Static export config
 ├── gradlew                      # Gradle wrapper
@@ -616,15 +616,19 @@ npm run test:watch       # watch mode
 npm run test:coverage    # with coverage report
 ```
 
-**End-to-end and accessibility** — Cypress; requires the application running on
-`http://localhost:8080`:
+**End-to-end and accessibility** — Playwright. The suite starts the backend
+itself; it only needs PostgreSQL on `localhost:5432`:
 
 ```bash
 cd frontend
-npm run test:e2e         # critical user flows
-npm run test:a11y        # accessibility checks (cypress-axe)
-npm run cypress:open     # interactive runner
+npm run test:e2e         # full suite
+npm run test:a11y        # accessibility checks only
+npm run test:e2e:ui      # interactive runner with trace viewer
+npm run test:e2e:report  # open the report of the last run
 ```
+
+Each test creates its own board and removes it afterwards, so the specs run in
+parallel and leave the sample data alone.
 
 **Static checks:**
 
@@ -635,7 +639,7 @@ npm run lint             # ESLint, fails on any warning
 npm run format:check     # Prettier
 ```
 
-All of the above (except the Cypress specs) run in CI on every push and pull request —
+All of the above run in CI on every push and pull request —
 see `.github/workflows/README.md`.
 
 ## Documentation

@@ -270,7 +270,7 @@ issue-tracker/
     ├── shared/                  # Cross-feature components, hooks, utils, constants
     ├── core/                    # Error types and error boundary
     ├── types/                   # Shared type barrel (re-exports feature types)
-    ├── cypress/                 # E2E and accessibility specs
+    ├── e2e/                     # Playwright specs, fixtures and helpers
     └── out/                     # Build output (→ backend/static)
 ```
 
@@ -525,6 +525,15 @@ sleep 8 && curl -s http://localhost:8080/api/boards | jq
 
 ### Drag & Drop (@dnd-kit)
 
+- ⚠️ **A card is not grabbable everywhere** - the hover action button ("To Backlog" /
+  "To Todo") sits on the card with `opacity-0`, so it is invisible but still
+  hit-tested. @dnd-kit's `preventActivation` refuses to start a drag on a real
+  `<button>`, and the button's own click handler stops propagation — a click there
+  changes the task's status instead of opening it. Aim at a spot the button does
+  not cover; `e2e/helpers/drag.ts` searches for one.
+- ⚠️ **Mouse drags need a 200ms hold** - without a drag handle the sensor applies
+  `Delay({ value: 200 })`, so moving the pointer immediately after pressing
+  aborts the activation. Categories have a handle and start immediately.
 - ✅ **Unified API** - All components now use @dnd-kit/react (no more API mixing)
 - ⚠️ **Target Group** - Get targetGroup from `target.data.group`, NOT from `targetTask.backlogCategoryId`
 - ⚠️ **Moved Task Updates** - ALWAYS update BOTH position AND backlogCategoryId for moved tasks
@@ -579,9 +588,13 @@ sleep 8 && curl -s http://localhost:8080/api/boards | jq
 ### Frontend
 
 - **Vitest** + **Testing Library** (jsdom) for units, services and hooks
-- **Cypress** for end-to-end flows, **cypress-axe** for accessibility
-- Run: `npm test` (units), `npm run test:coverage`, `npm run test:e2e`, `npm run test:a11y`
-- E2E specs require a running backend on `http://localhost:8080`
+- **Playwright** for end-to-end flows, **@axe-core/playwright** for accessibility
+- Run: `npm test` (units), `npm run test:coverage`, `npm run test:e2e`,
+  `npm run test:e2e:ui` (trace viewer), `npm run test:a11y`
+- The end-to-end suite starts the backend itself but needs PostgreSQL on
+  `localhost:5432`; each test creates and removes its own board, so tests run in
+  parallel and the sample data stays untouched
+- Vitest excludes `e2e/` — the two runners must not collect each other's specs
 
 ### Static Checks
 
