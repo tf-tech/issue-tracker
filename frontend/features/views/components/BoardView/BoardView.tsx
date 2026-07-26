@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { Board, Task, TaskStatus } from '@/types';
+import { Board, Task, TaskStatus, UpdateTaskRequest } from '@/types';
 import { TASK_STATUS } from '@/shared/constants/app-constants';
 import { Column } from './Column';
 import { DragDropProvider } from '@dnd-kit/react';
@@ -14,7 +14,7 @@ interface BoardViewProps {
   board: Board;
   tasks: Task[];
   onCreateTask: (title: string, status: TaskStatus, description?: string) => void;
-  onUpdateTask: (taskId: string, updates: Partial<Task>) => void;
+  onUpdateTask: (taskId: string, updates: UpdateTaskRequest) => void;
   onDeleteTask: (taskId: string) => void;
 }
 
@@ -105,7 +105,7 @@ export function BoardView({ tasks, onCreateTask, onUpdateTask, onDeleteTask }: B
 
       // Simplified approach: iterate current state (after move() updated it) and save positions
       // Only send updates for tasks that actually changed to avoid clearing backlogCategoryId
-      const updates: Array<{ id: string; updates: Partial<Task> }> = [];
+      const updates: Array<{ id: string; updates: UpdateTaskRequest }> = [];
 
       Object.entries(tasksByStatus).forEach(([status, tasks]) => {
         tasks.forEach((task, index) => {
@@ -118,7 +118,7 @@ export function BoardView({ tasks, onCreateTask, onUpdateTask, onDeleteTask }: B
             return;
           }
 
-          const taskUpdates: Partial<Task> = {
+          const taskUpdates: UpdateTaskRequest = {
             position: index,
             backlogCategoryId: task.backlogCategoryId, // Always preserve this
           };

@@ -1,14 +1,14 @@
 'use client';
 
 import { useState } from 'react';
-import { Task } from '@/types';
+import { Task, UpdateTaskRequest } from '@/types';
 import { TASK_STATUS } from '@/shared/constants/app-constants';
 import { TaskCardView } from '../TaskCardView';
 import { TaskModal } from '@/shared/components';
 
 interface ArchiveViewProps {
   tasks: Task[];
-  onUpdateTask: (taskId: string, updates: Partial<Task>) => void;
+  onUpdateTask: (taskId: string, updates: UpdateTaskRequest) => void;
   onDeleteTask: (taskId: string) => void;
 }
 

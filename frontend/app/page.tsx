@@ -2,8 +2,9 @@
 
 import { Suspense, useEffect, useState } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
-import { Board, Task, TaskStatus } from '@/types';
-import { boardApi, taskApi } from '@/lib/api';
+import { Board, Task, TaskStatus, UpdateTaskRequest } from '@/types';
+import { boardService } from '@/features/board-management/services/board-service';
+import { taskService } from '@/features/task-management/services/task-service';
 import { BoardView } from '@/features/views/components/BoardView';
 import { BacklogView } from '@/features/views/components/BacklogView';
 import { ArchiveView } from '@/features/views/components/ArchiveView';
@@ -60,7 +61,7 @@ function HomeContent() {
   const loadBoards = async () => {
     try {
       setLoading(true);
-      const data = await boardApi.getAll();
+      const data = await boardService.getAllBoards();
       setBoards(data);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to load boards');
@@ -71,7 +72,7 @@ function HomeContent() {
 
   const loadTasks = async (boardId: string) => {
     try {
-      const data = await taskApi.getAll(boardId);
+      const data = await taskService.getTasksByBoardId(boardId);
       setTasks(data);
 
       // Extract all unique tags from tasks
@@ -87,7 +88,7 @@ function HomeContent() {
 
   const handleCreateBoard = async (name: string, description?: string) => {
     try {
-      const board = await boardApi.create(name, description);
+      const board = await boardService.createBoard({ name, description });
       await loadBoards();
       router.push(`/?board=${board.id}&view=board`);
     } catch (err) {
@@ -112,7 +113,7 @@ function HomeContent() {
         .filter(t => t.status === status)
         .reduce((max, t) => Math.max(max, t.position), 0);
 
-      await taskApi.create({
+      await taskService.createTask({
         boardId: currentBoard.id,
         title,
         description,
@@ -127,7 +128,7 @@ function HomeContent() {
     }
   };
 
-  const handleUpdateTask = async (taskId: string, updates: Partial<Task>) => {
+  const handleUpdateTask = async (taskId: string, updates: UpdateTaskRequest) => {
     if (!currentBoard) return;
 
     // Optimistic UI update - update immediately without backend reload
@@ -138,7 +139,7 @@ function HomeContent() {
     );
 
     try {
-      await taskApi.update(taskId, updates);
+      await taskService.updateTask(taskId, updates);
       // No full reload - optimistic update already applied
     } catch (err) {
       // On error, reload to revert
@@ -154,7 +155,7 @@ function HomeContent() {
     setTasks(prevTasks => prevTasks.filter(task => task.id !== taskId));
 
     try {
-      await taskApi.delete(taskId);
+      await taskService.deleteTask(taskId);
       // No full reload - optimistic update already applied
     } catch (err) {
       // On error, reload to revert
@@ -165,7 +166,7 @@ function HomeContent() {
 
   const handleEditBoard = async (boardId: string, name: string, description?: string) => {
     try {
-      const updatedBoard = await boardApi.update(boardId, name, description);
+      const updatedBoard = await boardService.updateBoard(boardId, { name, description });
       setBoards(boards.map(b => (b.id === boardId ? updatedBoard : b)));
       if (currentBoard?.id === boardId) {
         setCurrentBoard(updatedBoard);
@@ -177,7 +178,7 @@ function HomeContent() {
 
   const handleDeleteBoard = async (boardId: string) => {
     try {
-      await boardApi.delete(boardId);
+      await boardService.deleteBoard(boardId);
       const updatedBoards = boards.filter(b => b.id !== boardId);
       setBoards(updatedBoards);
 

@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef } from 'react';
 import { Task, Board, TaskStatus } from '@/types';
-import { taskApi } from '@/lib/api';
+import { searchService } from '@/features/search/services/search-service';
 import { logger } from '@/shared/utils/logger';
 
 type QueryChip = {
@@ -159,43 +159,14 @@ export function TaskSearch({ currentBoardId, boards, allTags, onTaskSelect }: Ta
     const freeTextQuery = inputValue.trim();
 
     try {
-      const tagChips = chips.filter(c => c.type === 'tag');
-      const statusChips = chips.filter(c => c.type === 'status');
+      const results = await searchService.searchTasks({
+        text: freeTextQuery,
+        boardId: boardChip?.value,
+        tags: chips.filter(c => c.type === 'tag').map(c => c.value),
+        statuses: chips.filter(c => c.type === 'status').map(c => c.value as TaskStatus),
+      });
 
-      // For now, search in the specified board or globally
-      let searchResults: Task[] = [];
-
-      if (boardChip) {
-        // Search in specific board
-        if (freeTextQuery.length >= 2) {
-          searchResults = await taskApi.searchByBoard(boardChip.value, freeTextQuery);
-        } else {
-          // Get all tasks from board if only filters, no search text
-          searchResults = await taskApi.getAll(boardChip.value);
-        }
-      } else {
-        // Global search
-        if (freeTextQuery.length >= 2) {
-          searchResults = await taskApi.searchGlobal(freeTextQuery);
-        }
-      }
-
-      // Apply client-side filtering for tags and status
-      let filteredResults = searchResults;
-
-      if (tagChips.length > 0) {
-        const selectedTags = tagChips.map(c => c.value.toLowerCase());
-        filteredResults = filteredResults.filter(task =>
-          task.tags.some(tag => selectedTags.includes(tag.toLowerCase()))
-        );
-      }
-
-      if (statusChips.length > 0) {
-        const selectedStatuses = statusChips.map(c => c.value);
-        filteredResults = filteredResults.filter(task => selectedStatuses.includes(task.status));
-      }
-
-      setResults(filteredResults);
+      setResults(results);
       setIsResultsOpen(true);
     } catch (error) {
       logger.error(error instanceof Error ? error : new Error('Search failed'), {

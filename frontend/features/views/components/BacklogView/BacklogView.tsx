@@ -2,11 +2,11 @@
 
 import { useState, useEffect, useCallback, useRef, memo } from 'react';
 import type { PropsWithChildren } from 'react';
-import { Task, TaskStatus, BacklogCategory } from '@/types';
+import { Task, TaskStatus, BacklogCategory, UpdateTaskRequest } from '@/types';
 import { TASK_STATUS } from '@/shared/constants/app-constants';
 import { TaskCardView } from '../TaskCardView';
 import { TaskModal, CreateTaskModal, ConfirmDialog } from '@/shared/components';
-import { backlogCategoryApi } from '@/lib/api';
+import { categoryService } from '@/features/backlog-categories/services/category-service';
 import { logger } from '@/shared/utils/logger';
 import { CollisionPriority } from '@dnd-kit/abstract';
 import { DragDropProvider } from '@dnd-kit/react';
@@ -24,7 +24,7 @@ interface BacklogViewProps {
     description?: string,
     categoryId?: string
   ) => void;
-  onUpdateTask: (taskId: string, updates: Partial<Task>) => void;
+  onUpdateTask: (taskId: string, updates: UpdateTaskRequest) => void;
   onDeleteTask: (taskId: string) => void;
 }
 
@@ -35,7 +35,7 @@ interface SortableTaskProps {
   categoryId: string | null;
   index: number;
   onTaskClick: (task: Task) => void;
-  onTaskUpdate: (taskId: string, updates: Partial<Task>) => void;
+  onTaskUpdate: (taskId: string, updates: UpdateTaskRequest) => void;
   onTaskDelete: (taskId: string) => void;
 }
 
@@ -100,7 +100,7 @@ interface SortableCategoryProps {
   onDelete: (id: string) => void;
   onCreateTask: (categoryId: string) => void;
   onTaskClick: (task: Task) => void;
-  onTaskUpdate: (taskId: string, updates: Partial<Task>) => void;
+  onTaskUpdate: (taskId: string, updates: UpdateTaskRequest) => void;
   onTaskDelete: (taskId: string) => void;
 }
 
@@ -108,7 +108,7 @@ interface UncategorizedContainerProps {
   tasks: Task[];
   onCreateTask: () => void;
   onTaskClick: (task: Task) => void;
-  onTaskUpdate: (taskId: string, updates: Partial<Task>) => void;
+  onTaskUpdate: (taskId: string, updates: UpdateTaskRequest) => void;
   onTaskDelete: (taskId: string) => void;
 }
 
@@ -337,7 +337,7 @@ export function BacklogView({
   // Load categories function
   const loadCategories = useCallback(async () => {
     try {
-      const cats = await backlogCategoryApi.getAll(boardId);
+      const cats = await categoryService.getCategoriesByBoardId(boardId);
       setCategories(cats);
     } catch (error) {
       logger.error(error instanceof Error ? error : new Error('Failed to load categories'), {
@@ -395,7 +395,8 @@ export function BacklogView({
     if (!newCategoryName.trim()) return;
 
     try {
-      const newCategory = await backlogCategoryApi.create(boardId, {
+      const newCategory = await categoryService.createCategory({
+        boardId,
         name: newCategoryName.trim(),
         position: categories.length,
       });
@@ -415,7 +416,7 @@ export function BacklogView({
     if (!editingCategoryName.trim()) return;
 
     try {
-      const updated = await backlogCategoryApi.update(categoryId, {
+      const updated = await categoryService.updateCategory(categoryId, {
         name: editingCategoryName.trim(),
       });
       setCategories(categories.map(c => (c.id === categoryId ? updated : c)));
@@ -438,7 +439,7 @@ export function BacklogView({
     if (!deleteCategoryId) return;
 
     try {
-      await backlogCategoryApi.delete(deleteCategoryId);
+      await categoryService.deleteCategory(deleteCategoryId);
       setCategories(categories.filter(c => c.id !== deleteCategoryId));
       setDeleteCategoryId(null);
     } catch (error) {
@@ -582,7 +583,7 @@ export function BacklogView({
             if (source && target && source.type === 'category') {
               // Update all category positions based on sorted state from onDragOver
               sortedCategories.forEach((category, index) => {
-                backlogCategoryApi.update(category.id, { position: index }).catch(error => {
+                categoryService.updateCategory(category.id, { position: index }).catch(error => {
                   logger.error(
                     error instanceof Error
                       ? error
@@ -613,7 +614,7 @@ export function BacklogView({
             if (source && target && source.type === 'task') {
               // After move() in onDragOver, tasksByCategory already has the new positions
               // Only send updates for tasks that actually changed
-              const updates: Array<{ id: string; updates: Partial<Task> }> = [];
+              const updates: Array<{ id: string; updates: UpdateTaskRequest }> = [];
 
               Object.entries(tasksByCategory).forEach(([categoryKey, tasks]) => {
                 const categoryId = categoryKey === 'uncategorized' ? null : categoryKey;

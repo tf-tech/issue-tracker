@@ -2,7 +2,7 @@
 
 import { useState, memo } from 'react';
 import type { PropsWithChildren } from 'react';
-import { Task, TaskStatus } from '@/types';
+import { Task, TaskStatus, UpdateTaskRequest } from '@/types';
 import { TASK_STATUS } from '@/shared/constants/app-constants';
 import { TaskCardView } from '../TaskCardView';
 import { useSortable } from '@dnd-kit/react/sortable';
@@ -13,7 +13,7 @@ interface SortableTaskProps {
   status: TaskStatus;
   index: number;
   onTaskClick?: (task: Task) => void;
-  onTaskUpdate: (taskId: string, updates: Partial<Task>) => void;
+  onTaskUpdate: (taskId: string, updates: UpdateTaskRequest) => void;
   onTaskDelete: (taskId: string) => void;
 }
 
@@ -75,7 +75,7 @@ interface ColumnProps {
   color: string;
   tasks: Task[];
   onCreateTask: (title: string, status: TaskStatus, description?: string) => void;
-  onUpdateTask: (taskId: string, updates: Partial<Task>) => void;
+  onUpdateTask: (taskId: string, updates: UpdateTaskRequest) => void;
   onDeleteTask: (taskId: string) => void;
   onTaskClick?: (task: Task) => void;
 }

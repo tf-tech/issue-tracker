@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { Task } from '@/types';
+import { Task, UpdateTaskRequest } from '@/types';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import rehypeHighlight from 'rehype-highlight';
@@ -13,7 +13,7 @@ interface TaskModalProps {
   task: Task;
   isOpen: boolean;
   onClose: () => void;
-  onUpdate: (taskId: string, updates: Partial<Task>) => void;
+  onUpdate: (taskId: string, updates: UpdateTaskRequest) => void;
   onDelete: (taskId: string) => void;
 }
 
