@@ -53,6 +53,7 @@ export function CreateTaskModal({
   return (
     /* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions */
     <div
+      data-testid="create-task-modal"
       role="dialog"
       aria-modal="true"
       aria-labelledby="create-task-title"

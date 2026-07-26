@@ -8,6 +8,8 @@ export default defineConfig({
     environment: 'jsdom',
     globals: true,
     setupFiles: './vitest.setup.ts',
+    // The e2e directory belongs to Playwright; its specs cannot run under Vitest
+    exclude: ['node_modules/**', 'e2e/**', '.next/**', 'out/**'],
     coverage: {
       provider: 'v8',
       reporter: ['text', 'json', 'html'],

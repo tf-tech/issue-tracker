@@ -37,8 +37,13 @@ const SortableTask = memo(function SortableTask({
   });
 
   return (
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    <div ref={ref as any} style={{ opacity: isDragging ? DRAGGING_OPACITY : 1 }}>
+    <div
+      data-testid="sortable-task"
+      data-task-id={task.id}
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      ref={ref as any}
+      style={{ opacity: isDragging ? DRAGGING_OPACITY : 1 }}
+    >
       <TaskCardView
         task={task}
         isDragging={isDragging}
@@ -114,6 +119,8 @@ export function Column({
 
   return (
     <div
+      data-testid="column"
+      data-status={status}
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       ref={ref as any}
       className={`bg-white/50 dark:bg-gray-800/50 rounded-2xl p-4 backdrop-blur-sm border transition-all flex flex-col ${

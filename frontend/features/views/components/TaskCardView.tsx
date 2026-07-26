@@ -37,6 +37,9 @@ export function TaskCardView({
 
   return (
     <div
+      data-testid="task-card"
+      data-task-id={task.id}
+      data-task-title={task.title}
       style={{ opacity: isDragging ? DRAGGING_OPACITY : 1 }}
       className={`bg-white dark:bg-gray-700 rounded-xl p-4 shadow-sm hover:shadow-md transition-all cursor-pointer border border-gray-200 dark:border-gray-600 group relative ${
         isDragging ? 'shadow-xl' : ''

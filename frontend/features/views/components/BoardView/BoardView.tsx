@@ -158,7 +158,7 @@ export function BoardView({ tasks, onCreateTask, onUpdateTask, onDeleteTask }: B
         onDragOver={handleDragOver}
         onDragEnd={handleDragEnd}
       >
-        <div className="max-w-7xl mx-auto px-6 py-8">
+        <div data-testid="board-view" className="max-w-7xl mx-auto px-6 py-8">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 items-stretch">
             {COLUMNS.map(column => (
               <Column

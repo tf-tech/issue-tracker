@@ -59,7 +59,7 @@ export function ArchiveView({ tasks, onUpdateTask, onDeleteTask }: ArchiveViewPr
     : completedTasks;
 
   return (
-    <div className="max-w-6xl mx-auto px-6 py-8">
+    <div data-testid="archive-view" className="max-w-6xl mx-auto px-6 py-8">
       <div className="bg-white/50 dark:bg-gray-800/50 rounded-2xl p-6 backdrop-blur-sm border border-gray-200 dark:border-gray-700">
         <div className="flex items-center justify-between mb-6">
           <div>

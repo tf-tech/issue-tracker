@@ -60,8 +60,13 @@ const SortableTask = memo(function SortableTask({
   });
 
   return (
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    <div ref={ref as any} style={{ opacity: isDragging ? DRAGGING_OPACITY : 1 }}>
+    <div
+      data-testid="sortable-task"
+      data-task-id={task.id}
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      ref={ref as any}
+      style={{ opacity: isDragging ? DRAGGING_OPACITY : 1 }}
+    >
       <TaskCardView
         task={task}
         isDragging={isDragging}
@@ -130,6 +135,7 @@ const UncategorizedContainer = memo(function UncategorizedContainer({
 
   return (
     <div
+      data-testid="uncategorized"
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       ref={ref as any}
       className="bg-white/50 dark:bg-gray-800/50 rounded-2xl p-6 backdrop-blur-sm border border-gray-200 dark:border-gray-700"
@@ -199,6 +205,9 @@ const SortableCategory = memo(function SortableCategory({
 
   return (
     <div
+      data-testid="category"
+      data-category-id={category.id}
+      data-category-name={category.name}
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       ref={ref as any}
       className="bg-white/50 dark:bg-gray-800/50 rounded-2xl p-6 backdrop-blur-sm border border-gray-200 dark:border-gray-700 mb-4"
@@ -208,6 +217,8 @@ const SortableCategory = memo(function SortableCategory({
         <div className="flex items-center gap-2 flex-1">
           {/* Drag Handle */}
           <button
+            data-testid="category-drag-handle"
+            aria-label={`Reorder category ${category.name}`}
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             ref={handleRef as any}
             className="cursor-grab active:cursor-grabbing text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
@@ -465,7 +476,7 @@ export function BacklogView({
   const totalTasks = Object.values(tasksByCategory).reduce((sum, tasks) => sum + tasks.length, 0);
 
   return (
-    <div className="max-w-6xl mx-auto px-6 py-8">
+    <div data-testid="backlog-view" className="max-w-6xl mx-auto px-6 py-8">
       <div className="flex items-center justify-between mb-6">
         <div>
           <h2 className="text-2xl font-semibold text-gray-900 dark:text-white">Backlog</h2>

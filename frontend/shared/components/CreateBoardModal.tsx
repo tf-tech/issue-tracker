@@ -45,6 +45,7 @@ export function CreateBoardModal({ isOpen, onClose, onCreate }: CreateBoardModal
   return (
     /* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions */
     <div
+      data-testid="create-board-modal"
       role="dialog"
       aria-modal="true"
       aria-labelledby="create-board-title"

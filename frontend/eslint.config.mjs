@@ -86,20 +86,14 @@ export default [
     },
   },
   {
-    files: ['cypress/**/*.{ts,tsx}'],
-    languageOptions: {
-      globals: {
-        cy: 'readonly',
-        Cypress: 'readonly',
-        expect: 'readonly',
-        assert: 'readonly',
-        chai: 'readonly',
-      },
-    },
+    files: ['e2e/**/*.ts'],
     rules: {
+      // Playwright fixtures take a parameter named `use`, which the React plugin
+      // mistakes for a hook call
+      'react-hooks/rules-of-hooks': 'off',
       '@typescript-eslint/no-namespace': 'off',
       '@typescript-eslint/no-unused-expressions': 'off',
-      'no-undef': 'off',
+      // Test data and thresholds read better as literals in context
       'no-magic-numbers': 'off',
     },
   },

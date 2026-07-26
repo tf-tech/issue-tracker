@@ -49,6 +49,7 @@ export function EditBoardModal({ board, isOpen, onClose, onUpdate }: EditBoardMo
   return (
     /* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions */
     <div
+      data-testid="edit-board-modal"
       role="dialog"
       aria-modal="true"
       aria-labelledby="edit-board-title"

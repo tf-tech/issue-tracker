@@ -246,7 +246,7 @@ function HomeContent() {
   }
 
   return (
-    <div className="flex min-h-screen bg-gray-50 dark:bg-gray-900">
+    <div data-testid="app-shell" className="flex min-h-screen bg-gray-50 dark:bg-gray-900">
       <Sidebar
         boards={boards}
         currentBoardId={boardId || undefined}

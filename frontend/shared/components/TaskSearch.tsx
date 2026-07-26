@@ -345,6 +345,8 @@ export function TaskSearch({ currentBoardId, boards, allTags, onTaskSelect }: Ta
           {chips.map((chip, index) => (
             <div
               key={index}
+              data-testid="query-chip"
+              data-chip-type={chip.type}
               className={`flex items-center gap-1 px-2 py-1 rounded text-xs font-medium ${getChipColor(chip.type)}`}
             >
               <span>{getChipLabel(chip)}</span>
@@ -370,6 +372,8 @@ export function TaskSearch({ currentBoardId, boards, allTags, onTaskSelect }: Ta
           {/* Input Field */}
           <input
             ref={inputRef}
+            data-testid="search-input"
+            aria-label="Search tasks"
             type="text"
             value={inputValue}
             onChange={e => setInputValue(e.target.value)}
@@ -435,6 +439,7 @@ export function TaskSearch({ currentBoardId, boards, allTags, onTaskSelect }: Ta
           {suggestions.map((suggestion, index) => (
             <button
               key={index}
+              data-testid="search-suggestion"
               onClick={() => applySuggestion(suggestion)}
               className={`w-full text-left px-3 py-2 text-sm transition-colors ${
                 index === selectedSuggestionIndex
@@ -450,7 +455,10 @@ export function TaskSearch({ currentBoardId, boards, allTags, onTaskSelect }: Ta
 
       {/* Results Dropdown */}
       {isFocused && isResultsOpen && !isSuggestionsOpen && (
-        <div className="absolute top-full mt-1 left-0 right-0 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-xl max-h-96 overflow-y-auto z-50">
+        <div
+          data-testid="search-results"
+          className="absolute top-full mt-1 left-0 right-0 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-xl max-h-96 overflow-y-auto z-50"
+        >
           {results.length === 0 ? (
             <div className="p-8 text-center text-gray-500 dark:text-gray-400">
               <p>No tasks found</p>
@@ -461,6 +469,8 @@ export function TaskSearch({ currentBoardId, boards, allTags, onTaskSelect }: Ta
               {results.map(task => (
                 <button
                   key={task.id}
+                  data-testid="search-result"
+                  data-task-id={task.id}
                   onClick={() => handleSelectTask(task)}
                   className="w-full text-left px-3 py-2 rounded hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors"
                 >

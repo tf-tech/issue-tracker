@@ -86,6 +86,7 @@ export function TaskModal({ task, isOpen, onClose, onUpdate, onDelete }: TaskMod
         className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm"
         onClick={handleBackdropClick}
         onKeyDown={handleKeyDown}
+        data-testid="task-modal"
         role="dialog"
         aria-modal="true"
         tabIndex={-1}

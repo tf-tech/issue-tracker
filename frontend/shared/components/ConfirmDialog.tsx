@@ -56,6 +56,7 @@ export function ConfirmDialog({
   return (
     /* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions */
     <div
+      data-testid="confirm-dialog"
       role="dialog"
       aria-modal="true"
       aria-labelledby="confirm-dialog-title"
