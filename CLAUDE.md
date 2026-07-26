@@ -1,12 +1,14 @@
 # Code Clarity & Readability
 
 ## Comments & Documentation
+
 - Write comments ONLY when code intent isn't obvious from reading
 - Use doc-comments (JSDoc, docstrings, XML docs, etc.) when language supports it
 - ALL comments and documentation in English
 - Avoid redundant comments that just restate the code
 
 ## Naming Conventions
+
 - Use descriptive, pronounceable names
 - Avoid abbreviations unless universally understood
 - Boolean variables: use is/has/can prefixes (isActive, hasPermission)
@@ -14,6 +16,7 @@
 - Classes/Types: noun-based (UserRepository, PaymentService)
 
 ## Code Structure & Clean Code Principles
+
 - Follow technology-appropriate structure (framework conventions, ecosystem patterns)
 - Single Responsibility Principle: functions/classes do ONE thing well
 - Keep functions focused and cohesive
@@ -26,6 +29,7 @@
 # Architecture & Design Principles
 
 ## SOLID Principles
+
 - Single Responsibility: Each class/module has one reason to change
 - Open/Closed: Open for extension, closed for modification
 - Liskov Substitution: Subtypes must be substitutable for base types
@@ -33,6 +37,7 @@
 - Dependency Inversion: Depend on abstractions, not concretions
 
 ## Core Design Principles
+
 - Separation of Concerns: distinct layers (UI, business logic, data)
 - Composition over inheritance
 - DRY: Don't Repeat Yourself
@@ -40,12 +45,14 @@
 - YAGNI: You Aren't Gonna Need It
 
 ## Architecture Patterns
+
 - Frontend: MVVM (Model-View-ViewModel) when possible
 - Backend: MVC (Model-View-Controller) frequently
 - Follow established patterns for the technology stack
 - Keep business logic independent of framework/library specifics
 
 ## Modularity & Boundaries
+
 - Organize by feature/domain, not by technical layer
 - Clear module boundaries with defined interfaces
 - Minimize coupling between modules
@@ -54,6 +61,7 @@
 # Error Handling & Resilience
 
 ## Exception Handling
+
 - Fail fast: detect and report errors immediately
 - Handle exceptions at appropriate levels (don't catch too early)
 - Never swallow exceptions silently
@@ -62,12 +70,14 @@
 - Clean up resources in finally blocks (or language equivalent)
 
 ## Defensive Programming
+
 - Validate input at system boundaries (API endpoints, user input, external data)
 - Use assertions for internal invariants
 - Null/undefined checks for external data
 - Graceful degradation when possible
 
 ## Logging Strategy
+
 - Log all errors with sufficient context (timestamp, user, operation)
 - Use appropriate log levels (ERROR, WARN, INFO, DEBUG)
 - Include stack traces for exceptions
@@ -75,6 +85,7 @@
 - Structured logging when supported
 
 ## Error Recovery
+
 - Provide fallback mechanisms where critical
 - Retry logic with exponential backoff for transient failures
 - Circuit breaker pattern for external dependencies
@@ -83,17 +94,20 @@
 # Testing & Quality
 
 ## Test-Driven Development (TDD)
+
 - Write tests BEFORE implementation when possible
 - Red-Green-Refactor cycle: failing test → make it pass → improve code
 - Tests guide design decisions
 
 ## Test Structure & Organization
+
 - Arrange-Act-Assert (AAA) pattern
 - One assertion concept per test (focused tests)
 - Descriptive test names that explain what's being tested
 - Group related tests logically
 
 ## Test Coverage & Types
+
 - Unit Tests: test individual functions/classes in isolation
 - Integration Tests: test component interactions
 - E2E Tests: test critical user flows
@@ -101,6 +115,7 @@
 - Don't test framework/library code
 
 ## Test Quality
+
 - Tests should be fast and deterministic
 - No flaky tests - fix or remove them
 - Mock external dependencies (APIs, databases, file system)
@@ -108,6 +123,7 @@
 - Keep tests maintainable (refactor tests too)
 
 ## Testability
+
 - Write testable code (small, focused functions)
 - Avoid tight coupling to make mocking easier
 - Dependency injection for better testability
@@ -115,6 +131,7 @@
 # Security Basics
 
 ## Input Validation & Sanitization
+
 - Validate ALL external input (user input, API data, file uploads)
 - Whitelist validation over blacklist when possible
 - Sanitize data before use (SQL injection, XSS prevention)
@@ -122,11 +139,13 @@
 - Never trust client-side validation alone
 
 ## Secrets & Credentials Management
+
 - NEVER commit secrets, API keys, passwords to version control
 - Use environment variables or secret management services
 - Use different credentials per environment (dev/staging/prod)
 
 ## Git Security
+
 - Review .gitignore before first commit
 - Use git-secrets or similar tools to prevent secret commits
 - If secrets are committed: rotate immediately, use git history rewrite carefully
@@ -134,6 +153,7 @@
 - Review dependencies for known vulnerabilities regularly
 
 ## Authentication & Authorization
+
 - Never roll your own crypto
 - Use established libraries for auth/encryption
 - Implement proper session management
@@ -141,6 +161,7 @@
 - Validate authorization on backend, not just frontend
 
 ## Common Vulnerabilities
+
 - Protect against: SQL Injection, XSS, CSRF, Path Traversal
 - Use parameterized queries/prepared statements
 - Escape output appropriately for context
@@ -148,6 +169,7 @@
 - Keep dependencies updated (security patches)
 
 ## Data Protection
+
 - Don't log sensitive data (passwords, tokens, PII, credit cards)
 - Encrypt sensitive data at rest and in transit
 - Minimize data collection (only what's necessary)
@@ -156,6 +178,7 @@
 # Version Control & Collaboration
 
 ## Commit Messages
+
 - Write in English as readable sentences or bullet points
 - Use imperative mood ("Add feature" not "Added feature")
 - First line: concise summary (50-72 chars)
@@ -165,11 +188,13 @@
 - **NO "Co-Authored-by" tags**
 
 Examples:
+
 - ✓ "Add user authentication with JWT tokens"
 - ✓ "Fix memory leak in image cache"
 - ✓ "Refactor payment processing for better error handling"
 
 ## Branching Strategy
+
 - Work on main/master branch by default
 - Create branches ONLY when:
   - Explicitly requested
@@ -178,6 +203,7 @@ Examples:
 - Branch naming: descriptive and kebab-case (feature/user-auth, fix/memory-leak)
 
 ## Code Review Standards
+
 - Review for: logic correctness, security issues, maintainability
 - Provide constructive feedback
 - Approve only when you'd be comfortable maintaining the code
@@ -185,6 +211,7 @@ Examples:
 - Verify no secrets in commits
 
 ## Commit Hygiene
+
 - Atomic commits: each commit is a logical unit
 - Don't commit commented-out code
 - Don't commit TODO comments without tracking
@@ -198,6 +225,7 @@ Examples:
 ## Tech Stack
 
 ### Backend
+
 - **Language:** Kotlin 2.1
 - **Runtime:** Java 21 (Gradle toolchain)
 - **Framework:** Spring Boot 3.4 with WebFlux (reactive)
@@ -206,6 +234,7 @@ Examples:
 - **Build:** Gradle with Kotlin DSL, version catalog in `settings.gradle.kts`
 
 ### Frontend
+
 - **Framework:** Next.js 16 (App Router)
 - **Runtime:** React 19, Node.js 24+
 - **Language:** TypeScript 5.9 (strict mode)
@@ -248,9 +277,11 @@ issue-tracker/
 ## Key Architecture Patterns
 
 ### Backend: Spring Data R2DBC Persistable Pattern
+
 - **Problem:** R2DBC doesn't auto-generate UUIDs like JPA
 - **Solution:** Implement `Persistable<UUID>` interface
 - **Pattern:**
+
   ```kotlin
   @Table("table_name")
   data class Entity(
@@ -270,16 +301,19 @@ issue-tracker/
       }
   }
   ```
+
 - **Usage:** Call `.withPersistedFlag()` after loading from DB in service layer
 - **Reason:** Prevents UPDATE errors on existing entities
 
 ### Frontend: Static Export with Backend Serving
+
 - Frontend builds to `out/` directory
 - Deployment script copies `out/` → `backend/src/main/resources/static/`
 - Backend serves frontend from `/static` (Spring Boot default)
 - **Single JAR deployment** with embedded frontend
 
 ### Frontend: Feature Modules
+
 Each feature under `features/` owns its data access, business rules and types:
 
 ```
@@ -303,12 +337,14 @@ features/<feature>/
   retried.
 
 ### URL State Management
+
 - Board selection: `?board={uuid}`
 - View selection: `?view=board|backlog|archive`
 - Both parameters required for full state restoration
 - Sidebar links preserve current view when switching boards
 
 ### Task Search Architecture
+
 - **Component:** `TaskSearch.tsx` with query chip pattern
 - **Chips:** Board, Tag, Status become visual bubbles
 - **Autocomplete:** Field names and values
@@ -319,6 +355,7 @@ features/<feature>/
   - Global: `/api/tasks/search/global?q={query}`
 
 ### Drag & Drop Architecture (@dnd-kit)
+
 - **Unified API Usage (NEW @dnd-kit/react):**
   - All views now use the **new @dnd-kit/react API** for consistency
   - `BacklogView`: DragDropProvider with useSortable for categories and tasks
@@ -329,14 +366,13 @@ features/<feature>/
     longer dependencies; only `@dnd-kit/react`, `/dom`, `/abstract` and `/helpers` remain
 
 - **Optimistic Updates Pattern:**
+
   ```typescript
   // In page.tsx (parent component)
   const handleUpdateTask = async (taskId: string, updates: Partial<Task>) => {
     // 1. Optimistic UI update - immediate feedback
     setTasks(prevTasks =>
-      prevTasks.map(task =>
-        task.id === taskId ? { ...task, ...updates } : task
-      )
+      prevTasks.map(task => (task.id === taskId ? { ...task, ...updates } : task))
     );
 
     // 2. Backend update
@@ -350,8 +386,9 @@ features/<feature>/
   ```
 
 - **BacklogView onDragEnd Pattern:**
+
   ```typescript
-  onDragEnd: async (event) => {
+  onDragEnd: async event => {
     // Get target from drag data, NOT from task state
     const targetGroup = target.data?.group || String(target.id);
     const targetCategoryId = targetGroup === 'uncategorized' ? undefined : targetGroup;
@@ -371,7 +408,7 @@ features/<feature>/
           // CRITICAL: Update BOTH position AND category
           updates.push({
             id: task.id,
-            updates: { position: index, backlogCategoryId: targetCategoryId }
+            updates: { position: index, backlogCategoryId: targetCategoryId },
           });
         } else {
           updates.push({ id: task.id, updates: { position: index } });
@@ -383,7 +420,7 @@ features/<feature>/
     for (const { id, updates: taskUpdates } of updates) {
       await onUpdateTask(id, taskUpdates);
     }
-  }
+  };
   ```
 
 - **Position Management Rules:**
@@ -402,17 +439,20 @@ features/<feature>/
 ## Database Schema Notes
 
 ### Tables
+
 - `boards` - Board definitions
 - `tasks` - All tasks with foreign key to boards
 - `backlog_categories` - Custom backlog categories per board
 - `flyway_schema_history` - Migration tracking
 
 ### Key Constraints
+
 - `tasks.board_id` → `boards.id` (CASCADE DELETE)
 - `tasks.backlog_category_id` → `backlog_categories.id` (SET NULL)
 - `backlog_categories.board_id` → `boards.id` (CASCADE DELETE)
 
 ### Indexes
+
 - `idx_tasks_board_id` on `tasks(board_id)`
 - `idx_tasks_backlog_category_id` on `tasks(backlog_category_id)`
 - `idx_backlog_categories_board_id` on `backlog_categories(board_id)`
@@ -420,6 +460,7 @@ features/<feature>/
 ## Common Development Tasks
 
 ### Deploy & Restart
+
 ```bash
 # Build and deploy frontend
 cd frontend && npm run deploy
@@ -435,12 +476,14 @@ sleep 8 && curl -s http://localhost:8080/api/boards | jq
 ```
 
 ### Add New Migration
+
 1. Create file: `backend/src/main/resources/db/migration/V{N}__{description}.sql`
 2. Use sequential version numbers (V1, V2, V3, ...)
 3. Flyway auto-applies on next backend start
 4. **Never modify existing migrations** - create new ones
 
 ### Add New API Endpoint
+
 1. Define DTO in `dto/` package
 2. Add repository method (if needed)
 3. Add service method with business logic
@@ -452,6 +495,7 @@ sleep 8 && curl -s http://localhost:8080/api/boards | jq
    which is what keeps the client aligned with the controllers
 
 ### Update Documentation
+
 - **FEATURES.md** - When adding/changing user-facing features
 - **openapi.json** - When adding/changing API endpoints
 - **CLAUDE.md** - When discovering important patterns or decisions
@@ -460,6 +504,7 @@ sleep 8 && curl -s http://localhost:8080/api/boards | jq
 ## Important Gotchas
 
 ### Backend
+
 - ⚠️ **Manual UUID generation required** - Use `UUID.randomUUID()` in service
 - ⚠️ **Call `.withPersistedFlag()`** after loading entities from DB
 - ⚠️ **Private `id` field** in entities to avoid JVM signature conflicts
@@ -467,6 +512,7 @@ sleep 8 && curl -s http://localhost:8080/api/boards | jq
 - ⚠️ **Reactive Flows** - Use `.collect {}` not `.forEach {}`
 
 ### Frontend
+
 - ⚠️ **Detaching a category needs an explicit `null`** - `PATCH /tasks/{id}` cannot
   distinguish an absent field from `null`, so `backlogCategoryId: undefined` silently
   keeps the old category. `UpdateTaskRequest.backlogCategoryId` is typed `string | null`
@@ -478,6 +524,7 @@ sleep 8 && curl -s http://localhost:8080/api/boards | jq
 - ⚠️ **Debounce searches** to avoid excessive API calls
 
 ### Drag & Drop (@dnd-kit)
+
 - ✅ **Unified API** - All components now use @dnd-kit/react (no more API mixing)
 - ⚠️ **Target Group** - Get targetGroup from `target.data.group`, NOT from `targetTask.backlogCategoryId`
 - ⚠️ **Moved Task Updates** - ALWAYS update BOTH position AND backlogCategoryId for moved tasks
@@ -486,6 +533,7 @@ sleep 8 && curl -s http://localhost:8080/api/boards | jq
 - ⚠️ **Category Reordering** - Handle both `source.type === 'task'` AND `source.type === 'category'` in onDragEnd
 
 ### Optimistic UI Updates
+
 - ⚠️ **Parent Updates** - Optimistic updates MUST happen in parent (page.tsx), not in child components
 - ⚠️ **useEffect Override** - BacklogView's useEffect overwrites local tasksByCategory state based on tasks prop
 - ⚠️ **No Full Reloads** - Never call loadTasks() after update - use optimistic state updates instead
@@ -494,6 +542,7 @@ sleep 8 && curl -s http://localhost:8080/api/boards | jq
 - ⚠️ **handleDeleteTask Pattern** - Remove from state immediately, send to backend, only reload on error
 
 ### Deployment
+
 - ⚠️ **Order matters:** Build frontend BEFORE starting backend
 - ⚠️ **Kill backend first** before deploying new frontend
 - ⚠️ **Sleep between** kill and restart for clean shutdown
@@ -504,32 +553,38 @@ sleep 8 && curl -s http://localhost:8080/api/boards | jq
 ### Environment Variables
 
 **Frontend:**
+
 - `NEXT_PUBLIC_API_URL` - API base URL (default: http://localhost:8080/api)
 
 **Backend:**
+
 - `CORS_ALLOWED_ORIGINS` - **CRITICAL** - Comma-separated list of allowed origins for CORS (e.g., `https://yourdomain.com,https://www.yourdomain.com`). Required for production deployment under a specific URL.
 - `SPRING_PROFILES_ACTIVE` - `dev` (local PostgreSQL, verbose logging) or `prod` (env-var driven)
 - `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD` - Database connection, read by `application-prod.yml`
 
 ### Build Modes
+
 - Frontend: `npm run build` (static export)
 - Backend: `./gradlew bootRun` (development) or `./gradlew build` (JAR)
 
 ## Testing Strategy
 
 ### Backend
+
 - **JUnit 5** with `kotlinx-coroutines-test` for suspending code
 - **Repository tests** run against a real PostgreSQL instance via `io.zonky.test:embedded-postgres` (no Docker daemon required); see `config/TestcontainersConfiguration.kt`
 - **Controller tests** use `WebTestClient`
 - Run: `./gradlew test` — reports in `backend/build/reports/tests/`
 
 ### Frontend
+
 - **Vitest** + **Testing Library** (jsdom) for units, services and hooks
 - **Cypress** for end-to-end flows, **cypress-axe** for accessibility
 - Run: `npm test` (units), `npm run test:coverage`, `npm run test:e2e`, `npm run test:a11y`
 - E2E specs require a running backend on `http://localhost:8080`
 
 ### Static Checks
+
 - `npm run type-check` — TypeScript in strict mode, no emit
 - `npm run lint` — ESLint with `--max-warnings 0` (includes `jsx-a11y` and `security` plugins)
 - Both run in CI on every push and pull request
@@ -537,11 +592,13 @@ sleep 8 && curl -s http://localhost:8080/api/boards | jq
 ## Performance Considerations
 
 ### Backend
+
 - R2DBC connection pool sizing
 - Reactive streams prevent blocking
 - Indexed columns for common queries
 
 ### Frontend
+
 - Debounced search (300ms)
 - Client-side filtering where possible (boards, tags)
 - Static export for fast CDN delivery
@@ -549,12 +606,14 @@ sleep 8 && curl -s http://localhost:8080/api/boards | jq
 ## Security Notes
 
 ### Current Implementation
+
 - No authentication (development mode)
 - Input validation via Jakarta Bean Validation
 - XSS prevention via React auto-escaping
 - CORS configuration via `CORS_ALLOWED_ORIGINS` environment variable
 
 ### Production Requirements
+
 - Add authentication using **opaque, server-side session tokens** — revocable, with no claims exposed to the client. Do not use JWTs as session tokens.
 - Configure CORS properly (set `CORS_ALLOWED_ORIGINS` to production domains)
 - Add rate limiting
@@ -596,17 +655,20 @@ git status --short
 ## Documentation Maintenance
 
 ### When to Update FEATURES.md
+
 - New user-facing feature added
 - Existing feature behavior changed
 - New workflow or use case discovered
 
 ### When to Update openapi.json
+
 - New endpoint added
 - Endpoint path or method changed
 - Request/response schema modified
 - New query parameters or headers
 
 ### When to Update CLAUDE.md
+
 - New architectural pattern discovered
 - Important gotcha identified
 - Common task procedure documented

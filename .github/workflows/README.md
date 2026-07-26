@@ -9,13 +9,16 @@ This directory contains GitHub Actions workflows for continuous integration and 
 Main CI/CD pipeline that runs on every push and pull request.
 
 #### Triggers
+
 - **Push**: `main`, `develop` branches
 - **Pull Request**: to `main`, `develop` branches
 
 #### Jobs
 
 ##### 1. build-and-test
+
 Runs on every push and PR:
+
 - ✅ Checkout code
 - ✅ Set up Java 21 (Temurin) and Node.js 24
 - ✅ Install frontend dependencies (`npm ci`)
@@ -28,11 +31,14 @@ Runs on every push and PR:
 - ✅ Upload JAR artifact
 
 **Artifacts** (retained 30 days):
+
 - `test-reports`: Backend test reports and frontend coverage
 - `issue-tracker-snapshot`: Built JAR file
 
 ##### 2. deploy-snapshot
+
 Runs only on push to `main` or `develop` after successful build-and-test:
+
 - ✅ Rebuild application
 - ✅ Log in to GitHub Container Registry (ghcr.io)
 - ✅ Build Docker image
@@ -129,6 +135,7 @@ permissions:
 To test the workflow locally before pushing:
 
 ### 1. Build and Test
+
 ```bash
 # Frontend
 cd frontend
@@ -144,17 +151,20 @@ cd ..
 ```
 
 ### 2. Build Docker Image
+
 ```bash
 ./gradlew clean build -x test
 docker build -t issue-tracker:local .
 ```
 
 ### 3. Run Container
+
 ```bash
 docker run -p 8080:8080 issue-tracker:local
 ```
 
 ### 4. Test Health
+
 ```bash
 curl http://localhost:8080/actuator/health
 ```
@@ -162,26 +172,31 @@ curl http://localhost:8080/actuator/health
 ## Troubleshooting
 
 ### Build Fails on Frontend Tests
+
 - Check `npm test` locally
 - Review test reports in artifacts
 - Ensure Node.js version matches (24; `package.json` enforces `>=24`)
 
 ### Build Fails on Backend Tests
+
 - Check `./gradlew test` locally
 - Review test reports in `backend/build/reports/tests/`
 - Ensure Java version matches (21)
 
 ### Docker Push Fails
+
 - Verify `packages: write` permission is set
 - Check GitHub Container Registry settings
 - Ensure repository allows package publishing
 
 ### Release JAR Upload Fails
+
 - The rename step expects Gradle to produce `backend-<version>.jar`; a mismatched
   `-Pversion` and tag name breaks it
 - `fail_on_unmatched_files: true` makes this fail loudly rather than silently
 
 ### Image Pull Fails
+
 - Verify you're authenticated: `echo $GITHUB_TOKEN | docker login ghcr.io -u USERNAME --password-stdin`
 - Check image exists: `docker pull ghcr.io/freefair/issue-tracker:snapshot`
 - Verify image visibility (public/private)

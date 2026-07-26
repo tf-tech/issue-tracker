@@ -1,8 +1,17 @@
 #!/bin/sh
+set -e
 
 # Backend tests
 ./gradlew :backend:test -x npmInstall -x buildFrontend -x copyFrontend
 
-# Frontend linting
+# Format markdown outside frontend/ — lint-staged below runs with frontend/ as
+# its working directory and never sees these files.
+ROOT_DOCS=$(git diff --cached --name-only --diff-filter=ACM | grep -E '^([^/]+\.md|\.github/.*\.md)$' || true)
+if [ -n "$ROOT_DOCS" ]; then
+  echo "$ROOT_DOCS" | xargs ./frontend/node_modules/.bin/prettier --write
+  echo "$ROOT_DOCS" | xargs git add
+fi
+
+# Frontend linting and tests
 cd frontend && npx lint-staged
 npm test

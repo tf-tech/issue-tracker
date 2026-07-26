@@ -5,6 +5,7 @@ Modern, self-hosted issue tracker with Kotlin/Spring Boot backend and Next.js fr
 ## Tech Stack
 
 ### Backend
+
 - **Kotlin 2.1** - Modern JVM language
 - **Spring Boot 3.4** - Application framework
 - **Spring WebFlux** - Reactive web framework
@@ -16,6 +17,7 @@ Modern, self-hosted issue tracker with Kotlin/Spring Boot backend and Next.js fr
 - **Java 21** - Runtime
 
 ### Frontend
+
 - **Next.js 16** - React framework (App Router)
 - **React 19** - UI library
 - **TypeScript 5.9** - Type safety (strict mode)
@@ -25,6 +27,7 @@ Modern, self-hosted issue tracker with Kotlin/Spring Boot backend and Next.js fr
 - **Node.js 24+** - Required for build and development
 
 ### Testing
+
 - **JUnit 5** + embedded PostgreSQL - Backend unit and repository tests
 - **Vitest** + Testing Library - Frontend units, services and hooks
 - **Cypress** + cypress-axe - End-to-end and accessibility tests
@@ -32,6 +35,7 @@ Modern, self-hosted issue tracker with Kotlin/Spring Boot backend and Next.js fr
 ## Features
 
 ### 🗂️ Multi-Board Organization
+
 - Create unlimited boards for projects, teams, or workflows
 - Quick board switching via sidebar
 - Filter boards by name (client-side search)
@@ -40,11 +44,13 @@ Modern, self-hosted issue tracker with Kotlin/Spring Boot backend and Next.js fr
 ### 📊 Three-View Workflow
 
 **Board View (Kanban)**
+
 - 4 status columns: To Do, In Progress, Ready for Deployment, Done
 - Drag & drop tasks between columns
 - Keyboard navigation support
 
 **Backlog View**
+
 - Custom categories (e.g., "Critical", "Tech Debt", "Nice to have")
 - Drag & drop to reorder categories by priority
 - Drag & drop tasks within and between categories
@@ -52,11 +58,13 @@ Modern, self-hosted issue tracker with Kotlin/Spring Boot backend and Next.js fr
 - Quick promotion from Backlog to To Do
 
 **Archive View**
+
 - Review completed tasks
 - Search archived tasks
 - Restore tasks to active columns
 
 ### 🔍 Advanced Search
+
 - **Structured Query Syntax:**
   - `Board:[Name]` - Search specific board
   - `Tag:[TagName]` - Filter by tag
@@ -68,17 +76,20 @@ Modern, self-hosted issue tracker with Kotlin/Spring Boot backend and Next.js fr
 - **Debounced** - 300ms delay to reduce API load
 
 ### 🏷️ Flexible Tagging
+
 - Multiple tags per task
 - Tag autocomplete based on existing tags
 - Visual tag chips in UI
 - Search integration
 
 ### 📱 Responsive Design
+
 - Desktop: Full multi-column layout with persistent sidebar
 - Mobile: Collapsible sidebar, touch-optimized drag & drop
 - Touch support: Long-press to drag, swipe-friendly
 
 ### ⚡ Performance & UX
+
 - Optimistic UI updates (instant feedback)
 - Reactive backend (non-blocking I/O)
 - Indexed database queries
@@ -126,6 +137,7 @@ issue-tracker/
 The easiest way to run Issue Tracker is using Docker Compose with PostgreSQL:
 
 **docker-compose.yml:**
+
 ```yaml
 version: '3.8'
 
@@ -140,9 +152,9 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql/data
     ports:
-      - "5432:5432"
+      - '5432:5432'
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U issuetracker"]
+      test: ['CMD-SHELL', 'pg_isready -U issuetracker']
       interval: 10s
       timeout: 5s
       retries: 5
@@ -154,7 +166,7 @@ services:
       postgres:
         condition: service_healthy
     ports:
-      - "8080:8080"
+      - '8080:8080'
     environment:
       # Spring Profile
       SPRING_PROFILES_ACTIVE: prod
@@ -175,16 +187,19 @@ volumes:
 ```
 
 **Start:**
+
 ```bash
 docker-compose up -d
 ```
 
 **View logs:**
+
 ```bash
 docker-compose logs -f issue-tracker
 ```
 
 **Stop:**
+
 ```bash
 docker-compose down
 ```
@@ -226,6 +241,7 @@ For development or custom builds, see the [Getting Started](#getting-started) se
 ### Quick Start (Development)
 
 1. **Setup PostgreSQL database:**
+
    ```bash
    # Create database and user
    psql -U postgres -c "CREATE DATABASE issuetracker;"
@@ -234,6 +250,7 @@ For development or custom builds, see the [Getting Started](#getting-started) se
    ```
 
 2. **Build and deploy frontend:**
+
    ```bash
    cd frontend
    npm install
@@ -242,6 +259,7 @@ For development or custom builds, see the [Getting Started](#getting-started) se
    ```
 
 3. **Start backend:**
+
    ```bash
    cd ..
    ./gradlew bootRun     # Uses dev profile with localhost PostgreSQL
@@ -255,17 +273,20 @@ For development or custom builds, see the [Getting Started](#getting-started) se
 ### Development Workflow
 
 **Frontend hot reload:**
+
 ```bash
 cd frontend
 npm run dev     # Starts Next.js dev server on http://localhost:3000
 ```
 
 **Backend auto-restart:**
+
 ```bash
 ./gradlew bootRun --continuous
 ```
 
 **Full deployment (after changes):**
+
 ```bash
 # Kill existing backend
 pkill -f "gradle.*bootRun"
@@ -284,6 +305,7 @@ sleep 5 && curl -s http://localhost:8080/api/boards | jq
 ## API Endpoints
 
 ### Boards
+
 ```http
 GET    /api/boards           # List all boards
 GET    /api/boards/{id}      # Get board by ID
@@ -293,6 +315,7 @@ DELETE /api/boards/{id}      # Delete board (cascades to tasks)
 ```
 
 ### Tasks
+
 ```http
 GET    /api/boards/{boardId}/tasks              # List tasks for board
 GET    /api/boards/{boardId}/tasks?status=TODO  # Filter by status
@@ -304,18 +327,21 @@ DELETE /api/tasks/{id}                          # Delete task
 ```
 
 ### Search
+
 ```http
 GET    /api/tasks/search?boardId={id}&q={query} # Search in board
 GET    /api/tasks/search/global?q={query}       # Search across all boards
 ```
 
 ### Tags
+
 ```http
 GET    /api/boards/{boardId}/tags               # Get all tags for board
 GET    /api/boards/{boardId}/tags?q={query}     # Filter tags
 ```
 
 ### Backlog Categories
+
 ```http
 GET    /api/boards/{boardId}/backlog-categories      # List categories
 POST   /api/boards/{boardId}/backlog-categories      # Create category
@@ -327,6 +353,7 @@ DELETE /api/backlog-categories/{id}                  # Delete category
 ### Example Requests
 
 **Create Board:**
+
 ```bash
 curl -X POST http://localhost:8080/api/boards \
   -H "Content-Type: application/json" \
@@ -334,6 +361,7 @@ curl -X POST http://localhost:8080/api/boards \
 ```
 
 **Create Task:**
+
 ```bash
 curl -X POST http://localhost:8080/api/boards/{boardId}/tasks \
   -H "Content-Type: application/json" \
@@ -347,6 +375,7 @@ curl -X POST http://localhost:8080/api/boards/{boardId}/tasks \
 ```
 
 **Update Task:**
+
 ```bash
 curl -X PATCH http://localhost:8080/api/tasks/{taskId} \
   -H "Content-Type: application/json" \
@@ -354,6 +383,7 @@ curl -X PATCH http://localhost:8080/api/tasks/{taskId} \
 ```
 
 **Search Tasks:**
+
 ```bash
 curl "http://localhost:8080/api/tasks/search?boardId={id}&q=authentication"
 curl "http://localhost:8080/api/tasks/search/global?q=Tag:backend"
@@ -364,12 +394,14 @@ curl "http://localhost:8080/api/tasks/search/global?q=Tag:backend"
 ### Schema Overview
 
 **Tables:**
+
 - `boards` - Board definitions
 - `tasks` - All tasks (linked to boards)
 - `backlog_categories` - Custom backlog categories per board
 - `flyway_schema_history` - Migration tracking
 
 **Key Relationships:**
+
 - `tasks.board_id` → `boards.id` (CASCADE DELETE)
 - `tasks.backlog_category_id` → `backlog_categories.id` (SET NULL)
 - `backlog_categories.board_id` → `boards.id` (CASCADE DELETE)
@@ -377,6 +409,7 @@ curl "http://localhost:8080/api/tasks/search/global?q=Tag:backend"
 ### Migrations
 
 Database schema managed with **Flyway**. Migrations located in:
+
 ```
 backend/src/main/resources/db/migration/
 ├── V1__initial_schema.sql
@@ -385,12 +418,14 @@ backend/src/main/resources/db/migration/
 ```
 
 **Creating new migrations:**
+
 1. Create file: `V{N}__{description}.sql`
 2. Use sequential version numbers (V1, V2, V3, ...)
 3. Flyway auto-applies on next backend start
 4. **Never modify existing migrations** - always create new ones
 
 **Reset database:**
+
 ```bash
 # Drop and recreate database
 psql -U postgres -c "DROP DATABASE IF EXISTS issuetracker;"
@@ -407,11 +442,13 @@ pkill -f gradle
 ### Environment Variables
 
 **Frontend:**
+
 - `NEXT_PUBLIC_API_URL` - API base URL (default: `http://localhost:8080/api`)
 
 **Backend:**
 
 **Database Configuration:**
+
 - `DB_HOST` - Database host (default: `localhost`)
 - `DB_PORT` - Database port (default: `5432`)
 - `DB_NAME` - Database name (default: `issuetracker`)
@@ -419,6 +456,7 @@ pkill -f gradle
 - `DB_PASSWORD` - Database password (default: `changeme`)
 
 **Application Configuration:**
+
 - `SPRING_PROFILES_ACTIVE` - Spring profile (`dev` or `prod`)
   - `dev` - Development settings (hardcoded localhost PostgreSQL)
   - `prod` - Production settings (uses environment variables)
@@ -427,6 +465,7 @@ pkill -f gradle
 - `LOGGING_LEVEL_ROOT` - Log level (default: `INFO`)
 
 **Java Version:**
+
 ```bash
 # Using jenv
 jenv local 21
@@ -462,6 +501,7 @@ java -jar backend/build/libs/backend-*.jar
 ### Environment Configuration
 
 **Required:**
+
 - `SPRING_PROFILES_ACTIVE=prod` - Enable production profile
 - Database connection (see below)
 - `CORS_ALLOWED_ORIGINS` - Your production domain(s)
@@ -469,6 +509,7 @@ java -jar backend/build/libs/backend-*.jar
 **PostgreSQL Database Setup:**
 
 First, create the database:
+
 ```sql
 CREATE DATABASE issuetracker;
 CREATE USER issuetracker WITH PASSWORD 'your_secure_password';
@@ -476,6 +517,7 @@ GRANT ALL PRIVILEGES ON DATABASE issuetracker TO issuetracker;
 ```
 
 **Run with PostgreSQL:**
+
 ```bash
 export SPRING_PROFILES_ACTIVE=prod
 export DB_HOST=localhost
@@ -495,11 +537,13 @@ java -jar backend/build/libs/backend-*.jar
 ### Backend Patterns
 
 **R2DBC Persistable Pattern:**
+
 - Entities implement `Persistable<UUID>` interface
 - Manual UUID generation via `UUID.randomUUID()`
 - Call `.withPersistedFlag()` after loading from DB
 
 **Reactive Streams:**
+
 - Kotlin `Flow` for streaming responses
 - Suspend functions for single-value responses
 - Non-blocking I/O throughout
@@ -507,16 +551,19 @@ java -jar backend/build/libs/backend-*.jar
 ### Frontend Patterns
 
 **Optimistic UI Updates:**
+
 - Immediate local state update on user action
 - Backend update in background
 - Revert only on error
 
 **URL State Management:**
+
 - Board selection: `?board={uuid}`
 - View selection: `?view=board|backlog|archive`
 - Both required for full state restoration
 
 **Drag & Drop (@dnd-kit/react):**
+
 - Unified API across all views
 - Position recalculation from 0 on every move
 - Update ALL affected tasks, never use relative positions
@@ -524,17 +571,20 @@ java -jar backend/build/libs/backend-*.jar
 ## Development Tips
 
 **View backend logs:**
+
 ```bash
 tail -f /tmp/backend.log
 ```
 
 **Check health:**
+
 ```bash
 curl http://localhost:8080/actuator/health
 curl http://localhost:8080/api/boards
 ```
 
 **Frontend dev server:**
+
 ```bash
 cd frontend
 npm run dev
@@ -542,6 +592,7 @@ npm run dev
 ```
 
 **Clean build:**
+
 ```bash
 rm -rf frontend/out frontend/.next backend/src/main/resources/static
 ```
@@ -550,12 +601,14 @@ rm -rf frontend/out frontend/.next backend/src/main/resources/static
 
 **Backend** — JUnit 5, with repository tests running against an embedded PostgreSQL
 (`io.zonky.test:embedded-postgres`, no Docker daemon required):
+
 ```bash
 ./gradlew test
 # HTML report: backend/build/reports/tests/test/index.html
 ```
 
 **Frontend** — Vitest with Testing Library for units, services and hooks:
+
 ```bash
 cd frontend
 npm test                 # single run
@@ -565,6 +618,7 @@ npm run test:coverage    # with coverage report
 
 **End-to-end and accessibility** — Cypress; requires the application running on
 `http://localhost:8080`:
+
 ```bash
 cd frontend
 npm run test:e2e         # critical user flows
@@ -573,6 +627,7 @@ npm run cypress:open     # interactive runner
 ```
 
 **Static checks:**
+
 ```bash
 cd frontend
 npm run type-check       # TypeScript, strict mode
@@ -602,12 +657,14 @@ see `.github/workflows/README.md`.
 ## Security Notes
 
 **Current State (Development):**
+
 - No authentication (single-user mode)
 - CORS restricted to `http://localhost:3000` by default, configurable per profile
 - Input validation via Bean Validation
 - XSS prevention via React auto-escaping
 
 **Production Requirements:**
+
 - ⚠️ **Set `CORS_ALLOWED_ORIGINS`** environment variable
 - Add authentication using **opaque, server-side session tokens** — revocable, with no
   claims exposed to the client. JWTs are deliberately not used as session tokens.

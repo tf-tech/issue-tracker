@@ -50,10 +50,11 @@ When you publish the release, GitHub Actions automatically:
 ✅ Uploads JAR to GitHub Release as artifact
 ✅ Builds Docker image with version
 ✅ Pushes Docker images to GitHub Container Registry:
-   - `ghcr.io/freefair/issue-tracker:1.0.0`
-   - `ghcr.io/freefair/issue-tracker:1` (major version)
-   - `ghcr.io/freefair/issue-tracker:1.0` (major.minor version)
-   - `ghcr.io/freefair/issue-tracker:latest` ⭐
+
+- `ghcr.io/freefair/issue-tracker:1.0.0`
+- `ghcr.io/freefair/issue-tracker:1` (major version)
+- `ghcr.io/freefair/issue-tracker:1.0` (major.minor version)
+- `ghcr.io/freefair/issue-tracker:latest` ⭐
 
 ## Versioning Guidelines
 
