@@ -1,5 +1,6 @@
 import { taskRepository } from '../../task-management/services/task-repository';
 import { MIN_SEARCH_QUERY_LENGTH } from '../../../shared/constants/app-constants';
+import type { TaskStatus } from '../../../shared/constants/app-constants';
 import type { Task } from '../../task-management/types/task.types';
 
 /**
@@ -12,7 +13,7 @@ export interface TaskSearchRequest {
   text: string;
   boardId?: string;
   tags?: string[];
-  statuses?: string[];
+  statuses?: TaskStatus[];
 }
 
 /**
