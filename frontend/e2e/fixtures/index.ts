@@ -28,8 +28,13 @@ export const test = base.extend<Fixtures>({
   openBoard: async ({ page, board }, use) => {
     await use(async (view = 'board') => {
       await page.goto(`/?board=${board.id}&view=${view}`);
-      // The app loads boards and tasks before rendering anything interactive
       await expect(page.getByTestId('app-shell')).toBeVisible();
+      // Wait for the view itself: boards, tasks and categories load in separate
+      // requests, so the shell appears well before the content is there
+      await expect(page.getByTestId(`${view}-view`)).toBeVisible();
+      if (view === 'backlog') {
+        await expect(page.getByTestId('uncategorized')).toBeVisible();
+      }
     });
   },
 });

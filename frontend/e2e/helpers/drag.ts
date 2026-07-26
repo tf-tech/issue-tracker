@@ -38,41 +38,119 @@ interface Point {
 }
 
 /**
- * Finds a point inside the element that is not covered by an interactive
- * element, scanning downwards from the centre.
+ * Finds a point inside the element that hit-tests to something non-interactive.
+ *
+ * The search runs in the browser over a grid rather than a handful of guessed
+ * points: the hover action button sits top-right and covers a varying share of
+ * the card depending on how tall its content makes it.
  */
 async function grabPoint(locator: Locator): Promise<Point> {
+  // elementFromPoint works in viewport coordinates and returns null for
+  // anything scrolled out of view
+  await locator.scrollIntoViewIfNeeded();
   const box = await locator.boundingBox();
   if (!box) {
     throw new Error('Cannot drag an element that has no bounding box');
   }
 
-  const candidates: Point[] = [
-    { x: box.x + box.width / 2, y: box.y + box.height / 2 },
-    { x: box.x + box.width / 2, y: box.y + box.height * 0.75 },
-    { x: box.x + box.width * 0.25, y: box.y + box.height * 0.75 },
-    { x: box.x + box.width * 0.25, y: box.y + box.height / 2 },
-    { x: box.x + 12, y: box.y + box.height - 8 },
-  ];
+  const point = await locator.page().evaluate(
+    ([rect, selector]) => {
+      const { x, y, width, height } = rect as {
+        x: number;
+        y: number;
+        width: number;
+        height: number;
+      };
+      const inset = 6;
+      // Scan bottom-up and left-first: the action button lives top-right
+      for (let row = 0.85; row >= 0.15; row -= 0.1) {
+        for (let col = 0.15; col <= 0.85; col += 0.1) {
+          const candidate = {
+            x: Math.round(x + Math.max(inset, width * col)),
+            y: Math.round(y + Math.max(inset, height * row)),
+          };
+          const element = document.elementFromPoint(candidate.x, candidate.y);
+          if (element && !element.closest(selector as string)) {
+            return candidate;
+          }
+        }
+      }
+      return null;
+    },
+    [box, INTERACTIVE_SELECTOR] as const
+  );
 
-  for (const candidate of candidates) {
-    const blocked = await locator.page().evaluate(
-      ([point, selector]) => {
-        const element = document.elementFromPoint((point as Point).x, (point as Point).y);
-        return element ? Boolean(element.closest(selector as string)) : true;
-      },
-      [candidate, INTERACTIVE_SELECTOR] as const
+  if (!point) {
+    throw new Error(
+      'Found no point on the element that is free of interactive elements — the ' +
+        'hover action button may be covering all of it'
     );
-    if (!blocked) {
-      return candidate;
-    }
+  }
+  return point;
+}
+
+/**
+ * Drags an element that exposes an explicit drag handle, such as a backlog
+ * category. Grabbing the container itself would either hit a card inside it or
+ * be refused by `preventActivation`; the handle is the only valid grip.
+ */
+export async function dragByHandle(page: Page, handle: Locator, target: Locator): Promise<void> {
+  await target.scrollIntoViewIfNeeded();
+  await handle.scrollIntoViewIfNeeded();
+  const box = await handle.boundingBox();
+  if (!box) {
+    throw new Error('Drag handle has no bounding box');
+  }
+  const from = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+
+  await page.mouse.move(from.x, from.y);
+  await page.mouse.down();
+  // A handle activates immediately for mouse input, but holding costs nothing
+  await page.waitForTimeout(ACTIVATION_HOLD_MS);
+
+  const to = await dropPoint(page, target);
+
+  await page.mouse.move(to.x, to.y, { steps: MOVE_STEPS });
+  await page.mouse.move(to.x, to.y + 1, { steps: 2 });
+  await page.mouse.up();
+  await page.waitForTimeout(DROP_SETTLE_MS);
+}
+
+/**
+ * Computes the drop point and fails loudly when it is off-screen.
+ *
+ * A drop outside the viewport silently does nothing — the pointer never reaches
+ * the target and the drag ends where it began. That looks exactly like a broken
+ * application, so it must be reported as a test setup problem instead.
+ */
+async function dropPoint(page: Page, target: Locator): Promise<Point> {
+  const box = await target.boundingBox();
+  if (!box) {
+    throw new Error('Drop target has no bounding box');
   }
 
-  throw new Error('Every candidate grab point is covered by an interactive element');
+  const viewport = page.viewportSize();
+  // Aim near the target's top edge: its centre may sit far down a tall,
+  // mostly empty container
+  const point = {
+    x: box.x + box.width / 2,
+    y: box.y + Math.min(box.height / 2, 80),
+  };
+
+  if (viewport && (point.y < 0 || point.y > viewport.height)) {
+    throw new Error(
+      `Drop point y=${Math.round(point.y)} lies outside the ${viewport.height}px viewport. ` +
+        'Scroll the target into view before starting the drag, or use fewer fixtures.'
+    );
+  }
+  return point;
 }
 
 /** Drags `source` onto `target` using real pointer events. */
 export async function dragWithMouse(page: Page, source: Locator, target: Locator): Promise<void> {
+  // Bring the target into view first, then the source — the grab point is read
+  // last and must reflect the final scroll position
+  await target.scrollIntoViewIfNeeded();
   const from = await grabPoint(source);
 
   await page.mouse.move(from.x, from.y);
@@ -80,17 +158,7 @@ export async function dragWithMouse(page: Page, source: Locator, target: Locator
   // Hold still: moving before the delay elapses aborts the activation
   await page.waitForTimeout(ACTIVATION_HOLD_MS);
 
-  // Read the target only once the drag is live; the layout may have shifted
-  const targetBox = await target.boundingBox();
-  if (!targetBox) {
-    throw new Error('Drop target has no bounding box');
-  }
-  // Aim slightly below the target's top edge — its centre may be far below the
-  // list when the container is tall and mostly empty
-  const to = {
-    x: targetBox.x + targetBox.width / 2,
-    y: targetBox.y + Math.min(targetBox.height / 2, 120),
-  };
+  const to = await dropPoint(page, target);
 
   await page.mouse.move(to.x, to.y, { steps: MOVE_STEPS });
   // A second move at the destination gives collision detection a stable frame
