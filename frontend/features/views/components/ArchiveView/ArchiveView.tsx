@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { Task, UpdateTaskRequest } from '@/types';
-import { TASK_STATUS } from '@/shared/constants/app-constants';
+import { filterArchivableTasks } from '@/features/task-management/services/task-filters';
 import { TaskCardView } from '../TaskCardView';
 import { TaskModal } from '@/shared/components';
 
@@ -36,18 +36,10 @@ export function ArchiveView({ tasks, onUpdateTask, onDeleteTask }: ArchiveViewPr
     }
   };
 
-  // Only show tasks that have been in DONE status for more than ARCHIVE_THRESHOLD_DAYS
-  const ARCHIVE_THRESHOLD_DAYS = 7;
-  const archiveThresholdDate = new Date();
-  archiveThresholdDate.setDate(archiveThresholdDate.getDate() - ARCHIVE_THRESHOLD_DAYS);
-
-  const completedTasks = tasks
-    .filter(task => {
-      if (task.status !== TASK_STATUS.DONE) return false;
-      const taskDate = new Date(task.updatedAt);
-      return taskDate < archiveThresholdDate; // Only show if older than threshold
-    })
-    .sort((a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime());
+  // Most recently completed first — unlike every other view, which orders by position
+  const completedTasks = filterArchivableTasks(tasks).sort(
+    (a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime()
+  );
 
   const filteredTasks = searchQuery
     ? completedTasks.filter(

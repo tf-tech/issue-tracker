@@ -4,6 +4,10 @@ import { useState, useEffect, useCallback, useRef, memo } from 'react';
 import type { PropsWithChildren } from 'react';
 import { Task, TaskStatus, BacklogCategory, UpdateTaskRequest } from '@/types';
 import { TASK_STATUS } from '@/shared/constants/app-constants';
+import {
+  filterTasksByStatus,
+  sortTasksByPosition,
+} from '@/features/task-management/services/task-filters';
 import { TaskCardView } from '../TaskCardView';
 import { TaskModal, CreateTaskModal, ConfirmDialog } from '@/shared/components';
 import { categoryService } from '@/features/backlog-categories/services/category-service';
@@ -378,9 +382,7 @@ export function BacklogView({
       return;
     }
 
-    const backlogTasks = tasks
-      .filter(task => task.status === TASK_STATUS.BACKLOG)
-      .sort((a, b) => a.position - b.position);
+    const backlogTasks = sortTasksByPosition(filterTasksByStatus(tasks, TASK_STATUS.BACKLOG));
 
     const organized: Record<string, Task[]> = { uncategorized: [] };
 

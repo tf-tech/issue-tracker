@@ -3,6 +3,10 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { Board, Task, TaskStatus, UpdateTaskRequest } from '@/types';
 import { TASK_STATUS } from '@/shared/constants/app-constants';
+import {
+  filterActiveTasksByStatus,
+  sortTasksByPosition,
+} from '@/features/task-management/services/task-filters';
 import { Column } from './Column';
 import { DragDropProvider } from '@dnd-kit/react';
 import type { DragDropEventHandlers } from '@dnd-kit/react';
@@ -42,33 +46,13 @@ export function BoardView({ tasks, onCreateTask, onUpdateTask, onDeleteTask }: B
       return;
     }
 
-    const ARCHIVE_THRESHOLD_DAYS = 7;
-    const archiveThresholdDate = new Date();
-    archiveThresholdDate.setDate(archiveThresholdDate.getDate() - ARCHIVE_THRESHOLD_DAYS);
-
-    const organized: Record<TaskStatus, Task[]> = {
-      [TASK_STATUS.BACKLOG]: [],
-      [TASK_STATUS.TODO]: [],
-      [TASK_STATUS.IN_PROGRESS]: [],
-      [TASK_STATUS.READY_FOR_DEPLOYMENT]: [],
-      [TASK_STATUS.DONE]: [],
-    };
-
-    tasks.forEach(task => {
-      // Hide Done tasks older than 7 days
-      if (task.status === TASK_STATUS.DONE) {
-        const taskDate = new Date(task.updatedAt);
-        if (taskDate < archiveThresholdDate) {
-          return;
-        }
-      }
-      organized[task.status].push(task);
-    });
-
-    // Sort by position
-    Object.values(TASK_STATUS).forEach(status => {
-      organized[status].sort((a, b) => a.position - b.position);
-    });
+    // Long-finished work belongs to the archive view, not to the Done column
+    const organized = Object.fromEntries(
+      Object.values(TASK_STATUS).map(status => [
+        status,
+        sortTasksByPosition(filterActiveTasksByStatus(tasks, status)),
+      ])
+    ) as Record<TaskStatus, Task[]>;
 
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setTasksByStatus(organized);
