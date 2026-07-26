@@ -50,10 +50,10 @@ When you publish the release, GitHub Actions automatically:
 ✅ Uploads JAR to GitHub Release as artifact
 ✅ Builds Docker image with version
 ✅ Pushes Docker images to GitHub Container Registry:
-   - `ghcr.io/owner/repo:1.0.0`
-   - `ghcr.io/owner/repo:1` (major version)
-   - `ghcr.io/owner/repo:1.0` (major.minor version)
-   - `ghcr.io/owner/repo:latest` ⭐
+   - `ghcr.io/freefair/issue-tracker:1.0.0`
+   - `ghcr.io/freefair/issue-tracker:1` (major version)
+   - `ghcr.io/freefair/issue-tracker:1.0` (major.minor version)
+   - `ghcr.io/freefair/issue-tracker:latest` ⭐
 
 ## Versioning Guidelines
 
@@ -85,13 +85,13 @@ git tag -a "v2.0.0" -m "Refactor API endpoints (breaking)"
 
 ```bash
 # Pull latest version
-docker pull ghcr.io/owner/repo:latest
+docker pull ghcr.io/freefair/issue-tracker:latest
 
 # Pull specific version
-docker pull ghcr.io/owner/repo:1.0.0
+docker pull ghcr.io/freefair/issue-tracker:1.0.0
 
 # Run the application
-docker run -p 8080:8080 ghcr.io/owner/repo:latest
+docker run -p 8080:8080 ghcr.io/freefair/issue-tracker:latest
 ```
 
 ### JAR File
@@ -100,7 +100,7 @@ Download from GitHub Release page:
 
 ```bash
 # Download from release
-wget https://github.com/owner/repo/releases/download/v1.0.0/issue-tracker-1.0.0.jar
+wget https://github.com/freefair/issue-tracker/releases/download/v1.0.0/issue-tracker-1.0.0.jar
 
 # Run locally
 java -jar issue-tracker-1.0.0.jar
@@ -110,14 +110,14 @@ java -jar issue-tracker-1.0.0.jar
 
 Pushes to `main` without a release create **snapshot** builds:
 
-- Docker image: `ghcr.io/owner/repo:snapshot`
-- Docker image: `ghcr.io/owner/repo:main`
-- Docker image: `ghcr.io/owner/repo:main-abc1234` (commit SHA)
+- Docker image: `ghcr.io/freefair/issue-tracker:snapshot`
+- Docker image: `ghcr.io/freefair/issue-tracker:main`
+- Docker image: `ghcr.io/freefair/issue-tracker:main-abc1234` (commit SHA)
 - **NO `latest` tag**
 
 ```bash
 # Pull snapshot build
-docker pull ghcr.io/owner/repo:snapshot
+docker pull ghcr.io/freefair/issue-tracker:snapshot
 ```
 
 ## Troubleshooting

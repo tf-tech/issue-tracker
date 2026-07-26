@@ -7,7 +7,7 @@ A modern, full-stack issue tracking application built with Kotlin Spring Boot (b
 ## Tech Stack
 
 ### Backend
-- **Framework:** Spring Boot 3.x with Kotlin
+- **Framework:** Spring Boot 3.4 with Kotlin 2.1 on Java 21
 - **Database:** PostgreSQL (required)
 - **Data Access:** Spring Data R2DBC (reactive, non-blocking)
 - **Migration:** Flyway for database versioning
@@ -200,18 +200,18 @@ A modern, full-stack issue tracking application built with Kotlin Spring Boot (b
 
 ### 8. Dark Mode
 
-**Status:** Prepared but not currently active
+**Status:** Active, follows the operating system preference
 
 **Implementation:**
-- Tailwind `dark:` classes throughout codebase
-- Ready for activation via `class="dark"` on `<html>` tag
-- Consistent color scheme defined for all views
-- Proper contrast ratios for accessibility
+- Tailwind `dark:` classes throughout the codebase
+- Tailwind runs in its default `media` strategy, so `dark:` variants apply
+  whenever the OS reports `prefers-color-scheme: dark`
+- `app/globals.css` switches the CSS custom properties for background and foreground
+- Consistent color scheme across all views, with accessible contrast ratios
 
-**To Enable:**
-- Add system preference detection
-- Add manual toggle switch
-- Apply `dark` class to root element based on preference
+**Not implemented:**
+- Manual toggle to override the system preference (would require switching Tailwind
+  to the `class` strategy and persisting the choice)
 
 ---
 
@@ -321,7 +321,8 @@ try {
 - Transaction support for multi-step operations
 
 ### Future Enhancements
-- Authentication (JWT, OAuth)
+- Authentication using opaque, server-side session tokens (revocable; JWTs are
+  deliberately not used as session tokens)
 - Authorization (role-based access)
 - Rate limiting
 - CORS configuration for production
@@ -379,23 +380,28 @@ try {
 ## Development Features
 
 ### Hot Reload
-- Frontend: Next.js Fast Refresh
-- Backend: Spring Boot DevTools (if enabled)
+- Frontend: Next.js Fast Refresh (`npm run dev`)
+- Backend: Spring Boot DevTools (registered as `developmentOnly`)
 
 ### Type Safety
 - TypeScript on frontend (strict mode)
 - Kotlin type system on backend
 - Shared type definitions via DTOs
 
+### Testing
+- Backend: JUnit 5, repository tests against embedded PostgreSQL
+- Frontend: Vitest + Testing Library
+- End-to-end and accessibility: Cypress + cypress-axe
+
 ### Code Quality
-- ESLint + Prettier (frontend)
-- Kotlin formatter (backend)
-- Git hooks for pre-commit validation (if configured)
+- ESLint + Prettier (frontend), enforced with `--max-warnings 0`
+- Husky pre-commit hook: backend tests, `lint-staged` (ESLint, Prettier, `tsc --noEmit`)
+  and the frontend unit tests
 
 ### Database Migrations
-- Flyway versioned migrations
-- Rollback capability
-- Schema evolution tracking
+- Flyway versioned migrations, applied automatically on startup
+- Forward-only: migrations are never modified, corrections ship as a new version
+- Schema evolution tracked in `flyway_schema_history`
 
 ---
 
@@ -408,9 +414,9 @@ try {
 
 ### Backend
 - Spring Boot fat JAR
-- Embedded Tomcat server
-- Environment-based configuration
-- Health check endpoint (if implemented)
+- Embedded Netty server (WebFlux, non-blocking)
+- Environment-based configuration via Spring profiles (`dev`, `prod`)
+- Health check endpoint at `/actuator/health`
 
 ### Production Considerations
 - Configure PostgreSQL with secure credentials
@@ -425,7 +431,7 @@ try {
 ## Future Roadmap
 
 ### Planned Features
-- [ ] Dark mode toggle (UI classes already prepared)
+- [ ] Manual dark mode toggle (currently follows the OS preference only)
 - [ ] User authentication & multi-tenancy
 - [ ] Real-time collaboration (WebSockets/SSE)
 - [ ] File attachments on tasks
@@ -438,11 +444,12 @@ try {
 - [ ] Sprint/milestone management
 
 ### Technical Improvements
-- [ ] End-to-end tests (Playwright)
+- [x] End-to-end tests (Cypress, incl. cypress-axe accessibility checks)
+- [x] Docker containerization (multi-stage image published to ghcr.io)
+- [x] CI/CD pipeline (build, test and release workflows)
+- [ ] Run the Cypress specs in CI
 - [ ] API documentation UI (Swagger/OpenAPI)
 - [ ] Prometheus metrics
-- [ ] Docker containerization
-- [ ] CI/CD pipeline
 - [ ] Database backups & restore
 
 ---
@@ -459,9 +466,9 @@ try {
 - Safari iOS 14+
 - Chrome Android 90+
 
-**Progressive Enhancement:**
-- Core functionality works without JavaScript (minimal)
-- Graceful degradation for older browsers
+**JavaScript required:**
+- The frontend is a client-rendered static export — JavaScript is required for all
+  functionality, including navigation between views
 - Polyfills for critical features (if needed)
 
 ---

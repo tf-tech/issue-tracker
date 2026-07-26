@@ -198,18 +198,19 @@ Examples:
 ## Tech Stack
 
 ### Backend
-- **Language:** Kotlin 1.9+
-- **Framework:** Spring Boot 3.x with WebFlux (reactive)
-- **Database:** H2 (development), R2DBC for reactive access
-- **Migrations:** Flyway
-- **Build:** Gradle with Kotlin DSL
+- **Language:** Kotlin 2.1
+- **Runtime:** Java 21 (Gradle toolchain)
+- **Framework:** Spring Boot 3.4 with WebFlux (reactive)
+- **Database:** PostgreSQL, accessed reactively via Spring Data R2DBC
+- **Migrations:** Flyway (JDBC), applied on startup
+- **Build:** Gradle with Kotlin DSL, version catalog in `settings.gradle.kts`
 
 ### Frontend
 - **Framework:** Next.js 16 (App Router)
-- **Runtime:** React 19
+- **Runtime:** React 19, Node.js 24+
 - **Language:** TypeScript 5.9 (strict mode)
 - **Styling:** Tailwind CSS
-- **Drag & Drop:** @dnd-kit
+- **Drag & Drop:** @dnd-kit/react
 - **Build:** Static export served from backend
 
 ## Project Structure
@@ -217,22 +218,31 @@ Examples:
 ```
 issue-tracker/
 ├── backend/
-│   └── src/main/
-│       ├── kotlin/com/issuetracker/
-│       │   ├── domain/          # Entities (Persistable pattern)
-│       │   ├── dto/             # Request/Response DTOs
-│       │   ├── repository/      # R2DBC repositories
-│       │   ├── service/         # Business logic
-│       │   ├── web/             # Controllers (REST endpoints)
-│       │   └── exception/       # Custom exceptions
-│       └── resources/
-│           ├── db/migration/    # Flyway SQL migrations
-│           └── static/          # Deployed frontend (auto-generated)
+│   └── src/
+│       ├── main/
+│       │   ├── kotlin/com/issuetracker/
+│       │   │   ├── config/          # Jackson, CORS/WebFlux configuration
+│       │   │   ├── domain/          # Entities (Persistable pattern)
+│       │   │   ├── dto/             # Request/Response DTOs
+│       │   │   ├── repository/      # R2DBC repositories
+│       │   │   ├── service/         # Business logic
+│       │   │   ├── web/             # Controllers (REST endpoints)
+│       │   │   └── exception/       # Custom exceptions
+│       │   └── resources/
+│       │       ├── application.yml       # Base config
+│       │       ├── application-dev.yml   # Local PostgreSQL
+│       │       ├── application-prod.yml  # Env-var driven
+│       │       ├── db/migration/         # Flyway SQL migrations
+│       │       └── static/               # Deployed frontend (auto-generated)
+│       └── test/kotlin/com/issuetracker/  # JUnit 5 tests
 └── frontend/
     ├── app/                     # Next.js App Router pages
-    ├── components/              # React components
-    ├── lib/                     # API client, utilities
-    ├── types/                   # TypeScript interfaces
+    ├── features/                # Feature modules (components, hooks, services, types, tests)
+    ├── shared/                  # Cross-feature components, hooks, utils, constants
+    ├── core/                    # Error types and error boundary
+    ├── lib/                     # Legacy API client (being removed)
+    ├── types/                   # Shared TypeScript interfaces
+    ├── cypress/                 # E2E and accessibility specs
     └── out/                     # Build output (→ backend/static)
 ```
 
@@ -468,7 +478,8 @@ sleep 8 && curl -s http://localhost:8080/api/boards | jq
 
 **Backend:**
 - `CORS_ALLOWED_ORIGINS` - **CRITICAL** - Comma-separated list of allowed origins for CORS (e.g., `https://yourdomain.com,https://www.yourdomain.com`). Required for production deployment under a specific URL.
-- Database connection configured in `application.properties`
+- `SPRING_PROFILES_ACTIVE` - `dev` (local PostgreSQL, verbose logging) or `prod` (env-var driven)
+- `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD` - Database connection, read by `application-prod.yml`
 
 ### Build Modes
 - Frontend: `npm run build` (static export)
@@ -476,14 +487,22 @@ sleep 8 && curl -s http://localhost:8080/api/boards | jq
 
 ## Testing Strategy
 
-### Current State
-- Manual testing via browser
-- API testing via curl/Postman
+### Backend
+- **JUnit 5** with `kotlinx-coroutines-test` for suspending code
+- **Repository tests** run against a real PostgreSQL instance via `io.zonky.test:embedded-postgres` (no Docker daemon required); see `config/TestcontainersConfiguration.kt`
+- **Controller tests** use `WebTestClient`
+- Run: `./gradlew test` — reports in `backend/build/reports/tests/`
 
-### Future Enhancements
-- Backend: JUnit 5 + MockK for Kotlin
-- Frontend: Jest + React Testing Library
-- E2E: Playwright for critical flows
+### Frontend
+- **Vitest** + **Testing Library** (jsdom) for units, services and hooks
+- **Cypress** for end-to-end flows, **cypress-axe** for accessibility
+- Run: `npm test` (units), `npm run test:coverage`, `npm run test:e2e`, `npm run test:a11y`
+- E2E specs require a running backend on `http://localhost:8080`
+
+### Static Checks
+- `npm run type-check` — TypeScript in strict mode, no emit
+- `npm run lint` — ESLint with `--max-warnings 0` (includes `jsx-a11y` and `security` plugins)
+- Both run in CI on every push and pull request
 
 ## Performance Considerations
 
@@ -506,7 +525,7 @@ sleep 8 && curl -s http://localhost:8080/api/boards | jq
 - CORS configuration via `CORS_ALLOWED_ORIGINS` environment variable
 
 ### Production Requirements
-- Add JWT authentication
+- Add authentication using **opaque, server-side session tokens** — revocable, with no claims exposed to the client. Do not use JWTs as session tokens.
 - Configure CORS properly (set `CORS_ALLOWED_ORIGINS` to production domains)
 - Add rate limiting
 - Enable HTTPS
@@ -528,8 +547,14 @@ cd frontend && npm run build
 # Clean build
 rm -rf frontend/out backend/src/main/resources/static
 
-# Database reset (H2 in-memory resets on restart)
-pkill -f gradle && ./gradlew bootRun
+# Run all tests
+./gradlew test && (cd frontend && npm test)
+
+# Database reset (drops all data, Flyway re-applies migrations on next start)
+pkill -f "gradle.*bootRun"
+psql -U postgres -c "DROP DATABASE IF EXISTS issuetracker;"
+psql -U postgres -c "CREATE DATABASE issuetracker;"
+./gradlew bootRun
 
 # Git log with pretty format
 git log --oneline --graph --all

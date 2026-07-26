@@ -12,7 +12,7 @@ ARG JAR_FILE=backend/build/libs/*.jar
 LABEL org.opencontainers.image.title="Issue Tracker"
 LABEL org.opencontainers.image.description="Modern issue tracking application with Kanban boards"
 LABEL org.opencontainers.image.vendor="TFSolution"
-LABEL org.opencontainers.image.source="https://github.com/tf-tech/issue-tracker"
+LABEL org.opencontainers.image.source="https://github.com/freefair/issue-tracker"
 LABEL org.opencontainers.image.version="${VERSION}"
 
 # Create app user for security

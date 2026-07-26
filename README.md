@@ -5,8 +5,8 @@ Modern, self-hosted issue tracker with Kotlin/Spring Boot backend and Next.js fr
 ## Tech Stack
 
 ### Backend
-- **Kotlin 1.9+** - Modern JVM language
-- **Spring Boot 3.x** - Application framework
+- **Kotlin 2.1** - Modern JVM language
+- **Spring Boot 3.4** - Application framework
 - **Spring WebFlux** - Reactive web framework
 - **Spring Data R2DBC** - Reactive database access
 - **Kotlin Coroutines** - Suspend functions & Flow for async operations
@@ -22,6 +22,12 @@ Modern, self-hosted issue tracker with Kotlin/Spring Boot backend and Next.js fr
 - **Tailwind CSS** - Utility-first styling
 - **@dnd-kit/react** - Accessible drag & drop
 - **Static Export** - Served from backend `/static`
+- **Node.js 24+** - Required for build and development
+
+### Testing
+- **JUnit 5** + embedded PostgreSQL - Backend unit and repository tests
+- **Vitest** + Testing Library - Frontend units, services and hooks
+- **Cypress** + cypress-axe - End-to-end and accessibility tests
 
 ## Features
 
@@ -93,7 +99,9 @@ issue-tracker/
 │       │   └── exception/       # Custom exceptions
 │       └── resources/
 │           ├── db/migration/    # Flyway SQL migrations (V1__, V2__, ...)
-│           ├── application.properties  # Main config
+│           ├── application.yml         # Base config
+│           ├── application-dev.yml     # Local PostgreSQL
+│           ├── application-prod.yml    # Env-var driven
 │           └── static/          # Deployed frontend (auto-generated)
 ├── frontend/
 │   ├── app/                     # Next.js App Router pages
@@ -210,7 +218,7 @@ For development or custom builds, see the [Getting Started](#getting-started) se
 ### Prerequisites
 
 - **Java 21** (via jenv, sdkman, or manual install)
-- **Node.js 18+** and npm (for frontend development)
+- **Node.js 24+** and npm 10+ (for frontend development)
 - **PostgreSQL 12+** (for local development)
 
 ### Quick Start (Development)
@@ -240,7 +248,7 @@ For development or custom builds, see the [Getting Started](#getting-started) se
 4. **Access application:**
    - Frontend: http://localhost:8080
    - API: http://localhost:8080/api
-   - Health Check: http://localhost:8080/health
+   - Health Check: http://localhost:8080/actuator/health
 
 ### Development Workflow
 
@@ -329,7 +337,7 @@ curl -X POST http://localhost:8080/api/boards/{boardId}/tasks \
   -H "Content-Type: application/json" \
   -d '{
     "title": "Implement user authentication",
-    "description": "Add JWT-based auth",
+    "description": "Add session-based auth",
     "status": "TODO",
     "position": 0,
     "tags": ["backend", "security"]
@@ -370,8 +378,8 @@ Database schema managed with **Flyway**. Migrations located in:
 ```
 backend/src/main/resources/db/migration/
 ├── V1__initial_schema.sql
-├── V2__add_backlog_categories.sql
-└── ...
+├── V2__sample_data.sql
+└── V3__create_backlog_categories.sql
 ```
 
 **Creating new migrations:**
@@ -520,7 +528,7 @@ tail -f /tmp/backend.log
 
 **Check health:**
 ```bash
-curl http://localhost:8080/health
+curl http://localhost:8080/actuator/health
 curl http://localhost:8080/api/boards
 ```
 
@@ -536,11 +544,50 @@ npm run dev
 rm -rf frontend/out frontend/.next backend/src/main/resources/static
 ```
 
+## Testing
+
+**Backend** — JUnit 5, with repository tests running against an embedded PostgreSQL
+(`io.zonky.test:embedded-postgres`, no Docker daemon required):
+```bash
+./gradlew test
+# HTML report: backend/build/reports/tests/test/index.html
+```
+
+**Frontend** — Vitest with Testing Library for units, services and hooks:
+```bash
+cd frontend
+npm test                 # single run
+npm run test:watch       # watch mode
+npm run test:coverage    # with coverage report
+```
+
+**End-to-end and accessibility** — Cypress; requires the application running on
+`http://localhost:8080`:
+```bash
+cd frontend
+npm run test:e2e         # critical user flows
+npm run test:a11y        # accessibility checks (cypress-axe)
+npm run cypress:open     # interactive runner
+```
+
+**Static checks:**
+```bash
+cd frontend
+npm run type-check       # TypeScript, strict mode
+npm run lint             # ESLint, fails on any warning
+npm run format:check     # Prettier
+```
+
+All of the above (except the Cypress specs) run in CI on every push and pull request —
+see `.github/workflows/README.md`.
+
 ## Documentation
 
 - **CLAUDE.md** - Development guidelines, architecture patterns, gotchas
 - **FEATURES.md** - Detailed feature descriptions and workflows
+- **RELEASE.md** - Versioning scheme and release process
 - **openapi.json** - Complete API specification (OpenAPI 3.0)
+- **.github/workflows/README.md** - CI/CD pipeline details
 
 ## Code Quality
 
@@ -554,13 +601,14 @@ rm -rf frontend/out frontend/.next backend/src/main/resources/static
 
 **Current State (Development):**
 - No authentication (single-user mode)
-- CORS disabled by default
+- CORS restricted to `http://localhost:3000` by default, configurable per profile
 - Input validation via Bean Validation
 - XSS prevention via React auto-escaping
 
 **Production Requirements:**
 - ⚠️ **Set `CORS_ALLOWED_ORIGINS`** environment variable
-- Add authentication (JWT, OAuth, etc.)
+- Add authentication using **opaque, server-side session tokens** — revocable, with no
+  claims exposed to the client. JWTs are deliberately not used as session tokens.
 - Enable HTTPS
 - Add rate limiting
 - Review and sanitize all inputs
