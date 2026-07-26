@@ -240,8 +240,7 @@ issue-tracker/
     ├── features/                # Feature modules (components, hooks, services, types, tests)
     ├── shared/                  # Cross-feature components, hooks, utils, constants
     ├── core/                    # Error types and error boundary
-    ├── lib/                     # Legacy API client (being removed)
-    ├── types/                   # Shared TypeScript interfaces
+    ├── types/                   # Shared type barrel (re-exports feature types)
     ├── cypress/                 # E2E and accessibility specs
     └── out/                     # Build output (→ backend/static)
 ```
@@ -280,6 +279,29 @@ issue-tracker/
 - Backend serves frontend from `/static` (Spring Boot default)
 - **Single JAR deployment** with embedded frontend
 
+### Frontend: Feature Modules
+Each feature under `features/` owns its data access, business rules and types:
+
+```
+features/<feature>/
+├── services/
+│   ├── <name>-repository.ts   # HTTP only: URLs, methods, retry, ApiError mapping
+│   └── <name>-service.ts      # Validation and business rules, calls the repository
+├── types/                     # The feature's Task/Board/Category interfaces
+├── components/                # Feature-specific components
+└── tests/                     # Unit tests for the above
+```
+
+- **Components never call `fetch`.** They go through the feature's service; the
+  service is the only caller of the repository.
+- **Repositories are the single source of truth for API routes.** Their tests
+  assert the exact URL and method — that is what keeps them honest, so extend
+  them whenever an endpoint changes.
+- **`types/index.ts` is a barrel**, not a definition site. It re-exports the
+  feature types so cross-feature consumers have one import path.
+- Retry with exponential backoff applies to GETs only; 4xx responses are never
+  retried.
+
 ### URL State Management
 - Board selection: `?board={uuid}`
 - View selection: `?view=board|backlog|archive`
@@ -303,7 +325,8 @@ issue-tracker/
   - `BoardView`: DragDropProvider with useSortable for columns and tasks
   - `Column`: useSortable for droppable columns with nested SortableTask components
   - `TaskCardView`: Pure presentation component (no drag logic)
-  - **No legacy @dnd-kit/core or @dnd-kit/sortable** - all migrated to @dnd-kit/react
+  - **No legacy @dnd-kit/core, /sortable or /utilities** - those packages are no
+    longer dependencies; only `@dnd-kit/react`, `/dom`, `/abstract` and `/helpers` remain
 
 - **Optimistic Updates Pattern:**
   ```typescript
@@ -318,7 +341,7 @@ issue-tracker/
 
     // 2. Backend update
     try {
-      await taskApi.update(taskId, updates);
+      await taskService.updateTask(taskId, updates);
     } catch (err) {
       // 3. Revert on error
       loadTasks(currentBoard.id);
@@ -423,7 +446,10 @@ sleep 8 && curl -s http://localhost:8080/api/boards | jq
 3. Add service method with business logic
 4. Add controller endpoint
 5. Update `openapi.json` specification
-6. Add frontend API method in `lib/api.ts`
+6. Add the call to the owning feature's `*-repository.ts`, and expose it
+   through that feature's `*-service.ts` (validation and business rules live there)
+7. Extend the repository tests — they assert the exact URL and HTTP method,
+   which is what keeps the client aligned with the controllers
 
 ### Update Documentation
 - **FEATURES.md** - When adding/changing user-facing features
@@ -441,6 +467,10 @@ sleep 8 && curl -s http://localhost:8080/api/boards | jq
 - ⚠️ **Reactive Flows** - Use `.collect {}` not `.forEach {}`
 
 ### Frontend
+- ⚠️ **Detaching a category needs an explicit `null`** - `PATCH /tasks/{id}` cannot
+  distinguish an absent field from `null`, so `backlogCategoryId: undefined` silently
+  keeps the old category. `UpdateTaskRequest.backlogCategoryId` is typed `string | null`
+  for exactly this reason. The backend only honours the `null` when `position` is sent too.
 - ⚠️ **'use client'** directive required for interactive components
 - ⚠️ **URL updates** must include both `board` and `view` parameters
 - ⚠️ **Search focus state** - Results only visible when focused

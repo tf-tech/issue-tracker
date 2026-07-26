@@ -105,9 +105,11 @@ issue-tracker/
 │           └── static/          # Deployed frontend (auto-generated)
 ├── frontend/
 │   ├── app/                     # Next.js App Router pages
-│   ├── components/              # React components
-│   ├── lib/                     # API client, utilities
-│   ├── types/                   # TypeScript interfaces
+│   ├── features/                # Feature modules (see below)
+│   ├── shared/                  # Cross-feature components, hooks, utils
+│   ├── core/                    # Error types and error boundary
+│   ├── types/                   # Shared type barrel (re-exports feature types)
+│   ├── cypress/                 # E2E and accessibility specs
 │   ├── out/                     # Build output (→ backend/static)
 │   └── next.config.mjs          # Static export config
 ├── gradlew                      # Gradle wrapper

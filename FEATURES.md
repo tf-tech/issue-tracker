@@ -230,7 +230,7 @@ setTasks(prevTasks => /* optimistic update */);
 
 // Send to backend
 try {
-  await taskApi.update(taskId, updates);
+  await taskService.updateTask(taskId, updates);
 } catch (err) {
   // Only reload on error
   loadTasks(boardId);
