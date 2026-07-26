@@ -6,6 +6,7 @@ import { Task, TaskStatus, UpdateTaskRequest } from '@/types';
 import { TASK_STATUS } from '@/shared/constants/app-constants';
 import { TaskCardView } from '../TaskCardView';
 import { useSortable } from '@dnd-kit/react/sortable';
+import { useDroppable } from '@dnd-kit/react';
 import { CollisionPriority } from '@dnd-kit/abstract';
 
 interface SortableTaskProps {
@@ -26,7 +27,7 @@ const SortableTask = memo(function SortableTask({
   onTaskDelete: _onTaskDelete,
 }: PropsWithChildren<SortableTaskProps>) {
   const DRAGGING_OPACITY = 0.5;
-  const { ref, isDragging } = useSortable({
+  const { ref, handleRef, isDragging } = useSortable({
     id: task.id,
     group: status,
     accept: 'task',
@@ -47,6 +48,7 @@ const SortableTask = memo(function SortableTask({
       <TaskCardView
         task={task}
         isDragging={isDragging}
+        dragHandleRef={handleRef as React.Ref<HTMLButtonElement>}
         onClick={onTaskClick ? () => onTaskClick(task) : undefined}
         actionButton={
           status === TASK_STATUS.TODO
@@ -98,13 +100,14 @@ export function Column({
   const [newTaskTitle, setNewTaskTitle] = useState('');
   const [newTaskDescription, setNewTaskDescription] = useState('');
 
-  // Make column a droppable container
-  const { ref, isDropTarget } = useSortable({
+  // A drop target, not a draggable: columns never reorder. useSortable would
+  // additionally turn this container into a focusable role="button", nesting
+  // every control inside it.
+  const { ref, isDropTarget } = useDroppable({
     id: status,
-    accept: ['column', 'task'], // Accept both columns and tasks
-    collisionPriority: CollisionPriority.Low, // Lower priority than tasks
+    accept: 'task',
+    collisionPriority: CollisionPriority.Low, // Lower priority than the tasks inside
     type: 'column',
-    index: 0, // Columns don't reorder
     data: { type: 'column', status },
   });
 

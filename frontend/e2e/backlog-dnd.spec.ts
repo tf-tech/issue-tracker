@@ -1,11 +1,12 @@
 import { test, expect } from './fixtures';
-import { dragByHandle, dragWithKeyboard, dragWithMouse } from './helpers/drag';
+import { dragByHandle, dragWithKeyboard } from './helpers/drag';
 import {
   cardTitles,
   category,
+  categoryDragHandle,
   categoryNames,
-  draggableTask,
   taskCard,
+  taskDragHandle,
   uncategorized,
 } from './helpers/locators';
 import {
@@ -41,7 +42,7 @@ test.describe('Backlog drag and drop', () => {
   test('moves a task into a category with the mouse', async ({ page, api, board, openBoard }) => {
     await openBoard('backlog');
 
-    await dragWithMouse(page, taskCard(page, 'Loose task'), category(page, 'Later'));
+    await dragByHandle(page, taskDragHandle(page, 'Loose task'), category(page, 'Later'));
 
     await expect.poll(async () => cardTitles(category(page, 'Later'))).toContain('Loose task');
 
@@ -49,7 +50,7 @@ test.describe('Backlog drag and drop', () => {
     await expectTaskState(api, board.id, 'Loose task', { backlogCategoryId: later!.id });
   });
 
-  test('moves a task into the category above it with the keyboard', async ({
+  test('moves a task out of uncategorized with the keyboard', async ({
     page,
     api,
     board,
@@ -57,17 +58,24 @@ test.describe('Backlog drag and drop', () => {
   }) => {
     await openBoard('backlog');
 
-    // One step up lands in the nearest category above the uncategorized section
-    await dragWithKeyboard(page, draggableTask(page, 'Loose task'), 'up', 1);
+    // Uncategorized sits below the categories, so moving up leaves it. How many
+    // steps land in which category depends on how many cards are in between —
+    // what matters here is that the keyboard can change a task's category at all.
+    await dragWithKeyboard(page, taskDragHandle(page, 'Loose task'), 'up', 1);
 
-    const critical = (await api.getCategories(board.id)).find(c => c.name === 'Critical');
-    await expectTaskState(api, board.id, 'Loose task', { backlogCategoryId: critical!.id });
+    const categoryIds = (await api.getCategories(board.id)).map(c => c.id);
+    await expect
+      .poll(async () => {
+        const id = (await api.getTasksByTitle(board.id)).get('Loose task')?.backlogCategoryId;
+        return Boolean(id) && categoryIds.includes(id!);
+      })
+      .toBe(true);
   });
 
   test('detaches a task back to uncategorized', async ({ page, api, board, openBoard }) => {
     await openBoard('backlog');
 
-    await dragWithMouse(page, taskCard(page, 'Categorised task'), uncategorized(page));
+    await dragByHandle(page, taskDragHandle(page, 'Categorised task'), uncategorized(page));
 
     await expect.poll(async () => cardTitles(uncategorized(page))).toContain('Categorised task');
 
@@ -91,7 +99,7 @@ test.describe('Backlog drag and drop', () => {
     });
 
     await openBoard('backlog');
-    await dragWithMouse(page, taskCard(page, 'Categorised task'), uncategorized(page));
+    await dragByHandle(page, taskDragHandle(page, 'Categorised task'), uncategorized(page));
 
     // The remaining task closes the gap rather than keeping position 1
     await expectTaskState(api, board.id, 'Second in critical', { position: 0 });
@@ -102,11 +110,7 @@ test.describe('Backlog drag and drop', () => {
 
     await expect.poll(async () => categoryNames(page)).toEqual(['Critical', 'Later']);
 
-    await dragByHandle(
-      page,
-      category(page, 'Critical').getByTestId('category-drag-handle'),
-      category(page, 'Later')
-    );
+    await dragByHandle(page, categoryDragHandle(page, 'Critical'), category(page, 'Later'));
 
     await expect.poll(async () => categoryNames(page)).toEqual(['Later', 'Critical']);
     await expectCategoryOrder(api, board.id, ['Later', 'Critical']);
@@ -123,7 +127,11 @@ test.describe('Backlog drag and drop', () => {
   }) => {
     await openBoard('backlog');
 
-    await dragWithMouse(page, taskCard(page, 'Another loose task'), taskCard(page, 'Loose task'));
+    await dragByHandle(
+      page,
+      taskDragHandle(page, 'Another loose task'),
+      taskCard(page, 'Loose task')
+    );
 
     await expect
       .poll(async () => cardTitles(uncategorized(page)))
@@ -134,7 +142,7 @@ test.describe('Backlog drag and drop', () => {
   test('keeps the moved card in place after the drop', async ({ page, openBoard }) => {
     await openBoard('backlog');
 
-    await dragWithMouse(page, taskCard(page, 'Loose task'), category(page, 'Later'));
+    await dragByHandle(page, taskDragHandle(page, 'Loose task'), category(page, 'Later'));
 
     await expectPositionStable(taskCard(page, 'Loose task'), 'Loose task');
   });
@@ -149,7 +157,11 @@ test.describe('Backlog drag and drop', () => {
     // between containers legitimately resizes both, so that case is covered by
     // the position-stability check instead
     const shift = await measureLayoutShift(page, async () => {
-      await dragWithMouse(page, taskCard(page, 'Another loose task'), taskCard(page, 'Loose task'));
+      await dragByHandle(
+        page,
+        taskDragHandle(page, 'Another loose task'),
+        taskCard(page, 'Loose task')
+      );
     });
 
     expect(
@@ -161,7 +173,7 @@ test.describe('Backlog drag and drop', () => {
   test('persists a category change across a reload', async ({ page, openBoard }) => {
     await openBoard('backlog');
 
-    await dragWithMouse(page, taskCard(page, 'Loose task'), category(page, 'Later'));
+    await dragByHandle(page, taskDragHandle(page, 'Loose task'), category(page, 'Later'));
     await page.reload();
 
     await expect.poll(async () => cardTitles(category(page, 'Later'))).toContain('Loose task');

@@ -9,24 +9,14 @@ import { openTask } from './helpers/locators';
  * mouse because @dnd-kit exposes it through roles and announcements, so the
  * accessibility layer carries a core feature.
  *
- * The application currently violates the rules listed in KNOWN_VIOLATIONS. They
- * are recorded rather than hidden: the assertions below fail on any *other*
- * rule, so the situation cannot get worse unnoticed, and a fix will make the
- * corresponding entry obsolete.
+ * There are no accepted violations: KNOWN_VIOLATIONS is empty and every rule is
+ * enforced. It exists as a named list so that accepting one in future is a
+ * visible, deliberate act rather than a silently loosened assertion.
  */
 const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
 
-/**
- * Known, unfixed violations:
- *
- * - `nested-interactive`: task cards nest three interactive layers — the
- *   sortable wrapper (role="button" from @dnd-kit), the card itself
- *   (role="button") and the hover action button. This is the same structure
- *   that makes a click on the card land on the action button instead.
- * - `color-contrast`: some muted text on tinted backgrounds falls below 4.5:1.
- * - `button-name`: the icon-only buttons carry a `title` but no accessible name.
- */
-const KNOWN_VIOLATIONS = ['nested-interactive', 'color-contrast', 'button-name'];
+/** Accepted violations. Empty on purpose — adding one needs a reason in writing. */
+const KNOWN_VIOLATIONS: string[] = [];
 
 async function unexpectedViolations(builder: AxeBuilder): Promise<string[]> {
   const results = await builder.withTags(WCAG_TAGS).analyze();
@@ -78,27 +68,40 @@ test.describe('Accessibility', () => {
     ).toEqual([]);
   });
 
-  test('records which known violations are still present', async ({ page, openBoard }) => {
+  test('exposes the drag handle to keyboard users', async ({ page, openBoard }) => {
     await openBoard();
 
-    const results = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
-    const present = results.violations.map(v => v.id).sort();
+    const handle = page.getByTestId('task-drag-handle').first();
+    await expect(handle).toHaveAttribute('aria-roledescription', 'draggable');
+    await expect(handle).toHaveAccessibleName(/Drag /);
 
-    // Fails once a known violation disappears, so the list above stays truthful
-    expect(present.filter(id => KNOWN_VIOLATIONS.includes(id))).not.toHaveLength(0);
-    test.info().annotations.push({
-      type: 'known a11y violations',
-      description: present.join(', '),
-    });
+    // The wrapper must stay plain: a focusable role="button" around the card
+    // would nest every control inside it
+    const wrapper = page.getByTestId('sortable-task').first();
+    await expect(wrapper).not.toHaveAttribute('role', 'button');
   });
 
-  test('announces task cards as draggable', async ({ page, openBoard }) => {
+  test.describe('dark theme', () => {
+    // axe only measures the active theme, so contrast has to be checked twice
+    test.use({ colorScheme: 'dark' });
+
+    for (const view of ['board', 'backlog'] as const) {
+      test(`raises no violations in the ${view} view`, async ({ page, openBoard }) => {
+        await openBoard(view);
+
+        expect(await unexpectedViolations(new AxeBuilder({ page }))).toEqual([]);
+      });
+    }
+  });
+
+  test('gives the drag handle a large enough hit area', async ({ page, openBoard }) => {
     await openBoard();
 
-    // @dnd-kit sets these; without them keyboard users get no drag affordance
-    const draggable = page.getByTestId('sortable-task').first();
-    await expect(draggable).toHaveAttribute('aria-roledescription', 'draggable');
-    await expect(draggable).toHaveAttribute('tabindex', '0');
+    const box = await page.getByTestId('task-drag-handle').first().boundingBox();
+    // Below the 24px minimum of WCAG 2.2 target size (minimum) a handle becomes
+    // hard to hit, especially on touch
+    expect(box!.width).toBeGreaterThanOrEqual(24);
+    expect(box!.height).toBeGreaterThanOrEqual(24);
   });
 
   test('reaches the search field by keyboard alone', async ({ page, openBoard }) => {

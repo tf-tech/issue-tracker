@@ -46,7 +46,7 @@ Modern, self-hosted issue tracker with Kotlin/Spring Boot backend and Next.js fr
 **Board View (Kanban)**
 
 - 4 status columns: To Do, In Progress, Ready for Deployment, Done
-- Drag & drop tasks between columns
+- Drag & drop tasks between columns by their handle
 - Keyboard navigation support
 
 **Backlog View**
@@ -61,7 +61,7 @@ Modern, self-hosted issue tracker with Kotlin/Spring Boot backend and Next.js fr
 
 - Review completed tasks
 - Search archived tasks
-- Restore tasks to active columns
+- Restore tasks to To Do with one click
 
 ### 🔍 Advanced Search
 

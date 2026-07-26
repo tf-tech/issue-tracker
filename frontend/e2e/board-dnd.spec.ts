@@ -1,6 +1,6 @@
 import { test, expect } from './fixtures';
-import { dragWithKeyboard, dragWithMouse } from './helpers/drag';
-import { cardTitles, column, draggableTask, taskCard } from './helpers/locators';
+import { dragByHandle, dragWithKeyboard } from './helpers/drag';
+import { cardTitles, column, taskCard, taskDragHandle } from './helpers/locators';
 import { expectPositionStable, measureLayoutShift } from './helpers/stability';
 
 /**
@@ -22,7 +22,7 @@ test.describe('Board drag and drop', () => {
   test('moves a task to another column with the mouse', async ({ page, api, board, openBoard }) => {
     await openBoard();
 
-    await dragWithMouse(page, taskCard(page, 'First todo'), column(page, 'DONE'));
+    await dragByHandle(page, taskDragHandle(page, 'First todo'), column(page, 'DONE'));
 
     await expect(column(page, 'DONE').getByTestId('task-card')).toHaveText([/First todo/]);
 
@@ -39,7 +39,7 @@ test.describe('Board drag and drop', () => {
     await openBoard();
 
     // Columns run left to right: TODO -> IN_PROGRESS
-    await dragWithKeyboard(page, draggableTask(page, 'First todo'), 'right', 1);
+    await dragWithKeyboard(page, taskDragHandle(page, 'First todo'), 'right', 1);
 
     const tasks = await api.getTasksByTitle(board.id);
     expect(tasks.get('First todo')?.status).toBe('IN_PROGRESS');
@@ -53,7 +53,7 @@ test.describe('Board drag and drop', () => {
   }) => {
     await openBoard();
 
-    await dragWithMouse(page, taskCard(page, 'Third todo'), taskCard(page, 'First todo'));
+    await dragByHandle(page, taskDragHandle(page, 'Third todo'), taskCard(page, 'First todo'));
 
     await expect
       .poll(async () => cardTitles(column(page, 'TODO')))
@@ -71,7 +71,7 @@ test.describe('Board drag and drop', () => {
   test('keeps the moved card in place after the drop', async ({ page, openBoard }) => {
     await openBoard();
 
-    await dragWithMouse(page, taskCard(page, 'First todo'), column(page, 'DONE'));
+    await dragByHandle(page, taskDragHandle(page, 'First todo'), column(page, 'DONE'));
 
     // Guards the symptom 1a66608 fixed: the card snapping back to its old
     // column and then travelling to the new one
@@ -82,7 +82,7 @@ test.describe('Board drag and drop', () => {
     await openBoard();
 
     const shift = await measureLayoutShift(page, async () => {
-      await dragWithMouse(page, taskCard(page, 'First todo'), column(page, 'DONE'));
+      await dragByHandle(page, taskDragHandle(page, 'First todo'), column(page, 'DONE'));
     });
 
     expect(shift, `dragging caused a cumulative layout shift of ${shift.toFixed(3)}`).toBeLessThan(
@@ -93,7 +93,7 @@ test.describe('Board drag and drop', () => {
   test('persists the new column across a reload', async ({ page, openBoard }) => {
     await openBoard();
 
-    await dragWithMouse(page, taskCard(page, 'First todo'), column(page, 'DONE'));
+    await dragByHandle(page, taskDragHandle(page, 'First todo'), column(page, 'DONE'));
     await page.reload();
 
     await expect(column(page, 'DONE').getByTestId('task-card')).toHaveText([/First todo/]);

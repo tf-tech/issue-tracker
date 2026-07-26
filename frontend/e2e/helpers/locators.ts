@@ -1,6 +1,5 @@
 import type { Locator, Page } from '@playwright/test';
 import type { TaskStatus } from '../fixtures/api';
-import { grabPoint } from './drag';
 
 /**
  * Shared locators, so specs read as intent rather than as selector strings.
@@ -29,26 +28,19 @@ export function taskCard(page: Page, title: string): Locator {
   return page.locator(`[data-testid="task-card"][data-task-title="${title}"]`);
 }
 
-/**
- * Opens a task's detail modal.
- *
- * The click has to be aimed at a spot the hover action button does not cover.
- * On a board card that button overlaps even the heading, and because it stops
- * propagation the click would move the task to the backlog instead of opening
- * it — silently doing the wrong thing rather than failing.
- */
-export async function openTask(page: Page, title: string): Promise<void> {
-  const card = taskCard(page, title);
-  const point = await grabPoint(card);
-  await page.mouse.click(point.x, point.y);
+/** The drag handle of a task card — the only spot a drag can start. */
+export function taskDragHandle(page: Page, title: string): Locator {
+  return taskCard(page, title).getByTestId('task-drag-handle');
 }
 
-/**
- * The draggable wrapper around a card — the element the sortable sensor is
- * attached to, and therefore the one keyboard drags need to focus.
- */
-export function draggableTask(scope: Page | Locator, title: string): Locator {
-  return scope.locator(`[data-testid="sortable-task"]:has([data-task-title="${title}"])`);
+/** The drag handle of a backlog category. */
+export function categoryDragHandle(page: Page, name: string): Locator {
+  return category(page, name).getByTestId('category-drag-handle');
+}
+
+/** Opens a task's detail modal through its title button. */
+export async function openTask(page: Page, title: string): Promise<void> {
+  await taskCard(page, title).getByRole('button', { name: title, exact: true }).click();
 }
 
 /** Titles of the cards inside a container, in DOM order. */

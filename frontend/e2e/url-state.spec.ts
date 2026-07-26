@@ -20,11 +20,11 @@ test.describe('URL state', () => {
 
     await page.getByRole('button', { name: 'Backlog' }).click();
     await expect(page.getByTestId('backlog-view')).toBeVisible();
-    expect(urlState(page.url())).toEqual({ board: board.id, view: 'backlog' });
+    await expect.poll(() => urlState(page.url())).toEqual({ board: board.id, view: 'backlog' });
 
     await page.getByRole('button', { name: 'Archive' }).click();
     await expect(page.getByTestId('archive-view')).toBeVisible();
-    expect(urlState(page.url())).toEqual({ board: board.id, view: 'archive' });
+    await expect.poll(() => urlState(page.url())).toEqual({ board: board.id, view: 'archive' });
   });
 
   test('restores the view from the url on reload', async ({ page, board, openBoard }) => {
@@ -32,7 +32,7 @@ test.describe('URL state', () => {
     await page.reload();
 
     await expect(page.getByTestId('backlog-view')).toBeVisible();
-    expect(urlState(page.url())).toEqual({ board: board.id, view: 'backlog' });
+    await expect.poll(() => urlState(page.url())).toEqual({ board: board.id, view: 'backlog' });
   });
 
   test('keeps the current view when switching boards', async ({ page, api, openBoard }) => {
@@ -44,7 +44,7 @@ test.describe('URL state', () => {
 
     await expect(page.getByTestId('backlog-view')).toBeVisible();
     await expect(taskCard(page, 'Elsewhere')).toBeVisible();
-    expect(urlState(page.url())).toEqual({ board: other.id, view: 'backlog' });
+    await expect.poll(() => urlState(page.url())).toEqual({ board: other.id, view: 'backlog' });
 
     await api.deleteBoard(other.id);
   });

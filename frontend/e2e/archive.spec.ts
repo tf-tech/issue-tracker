@@ -1,6 +1,7 @@
 import { test, expect } from './fixtures';
 import { backdateTask } from './fixtures/db';
 import { openTask, taskCard } from './helpers/locators';
+import { expectTaskState } from './helpers/persistence';
 
 /**
  * The archive is a filtered view, not separate storage: it lists tasks that
@@ -84,10 +85,27 @@ test.describe('Archive view', () => {
     await expect(modal).toBeVisible();
     await expect(modal).toContainText('What was done');
     await expect(modal).toContainText('Status: DONE');
+  });
 
-    // Note: the archive currently offers no way to restore a task. The cards
-    // render without an action button and the modal only displays the status,
-    // so a task that reaches the archive cannot be moved back from here.
+  test('restores an archived task to todo', async ({ page, api, board, openBoard }) => {
+    const archived = await api.createTask(board.id, {
+      title: 'Bring me back',
+      status: 'DONE',
+      position: 0,
+    });
+    await backdateTask(archived.id, ARCHIVE_THRESHOLD_DAYS + 3);
+
+    await openBoard('archive');
+
+    await taskCard(page, 'Bring me back').hover();
+    await taskCard(page, 'Bring me back').getByRole('button', { name: 'Restore' }).click();
+
+    // Leaves the archive immediately and returns to the board
+    await expect(taskCard(page, 'Bring me back')).toHaveCount(0);
+    await expectTaskState(api, board.id, 'Bring me back', { status: 'TODO' });
+
+    await openBoard('board');
+    await expect(taskCard(page, 'Bring me back')).toBeVisible();
   });
 
   test('archives a task once it has been done long enough', async ({

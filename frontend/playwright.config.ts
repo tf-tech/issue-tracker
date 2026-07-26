@@ -24,14 +24,18 @@ export default defineConfig({
     trace: 'retain-on-failure',
     video: 'retain-on-failure',
     screenshot: 'only-on-failure',
-    // Drags depend on precise pointer positions; a fixed viewport keeps them reproducible
-    viewport: { width: 1440, height: 900 },
   },
 
   projects: [
     {
       name: 'chromium',
-      use: { ...devices['Desktop Chrome'] },
+      use: {
+        ...devices['Desktop Chrome'],
+        // Must come after the device preset, which carries its own 1280x720.
+        // Drags need source and target visible at once, and a backlog with a
+        // few categories is taller than 720px.
+        viewport: { width: 1440, height: 1000 },
+      },
     },
   ],
 

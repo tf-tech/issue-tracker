@@ -525,15 +525,18 @@ sleep 8 && curl -s http://localhost:8080/api/boards | jq
 
 ### Drag & Drop (@dnd-kit)
 
-- ⚠️ **A card is not grabbable everywhere** - the hover action button ("To Backlog" /
-  "To Todo") sits on the card with `opacity-0`, so it is invisible but still
-  hit-tested. @dnd-kit's `preventActivation` refuses to start a drag on a real
-  `<button>`, and the button's own click handler stops propagation — a click there
-  changes the task's status instead of opening it. Aim at a spot the button does
-  not cover; `e2e/helpers/drag.ts` searches for one.
-- ⚠️ **Mouse drags need a 200ms hold** - without a drag handle the sensor applies
-  `Delay({ value: 200 })`, so moving the pointer immediately after pressing
-  aborts the activation. Categories have a handle and start immediately.
+- ✅ **Everything draggable has a handle** - task cards and categories alike. Only
+  the handle starts a drag; clicking the card body does nothing. This is not
+  cosmetic: `useSortable` turns whatever it is attached to into a focusable
+  `role="button"` **unless** a handle is given, and any control inside such an
+  element is a `nested-interactive` accessibility violation. A handle that is a
+  real `<button>` needs neither role nor tabindex, so the wrapper stays plain.
+- ⚠️ **Controls must not overlap the title** - the hover action button shares the
+  header row with the title rather than floating above it. As an overlay it
+  swallowed clicks meant for the title and moved the task instead of opening it.
+- ⚠️ **Containers that only receive drops use `useDroppable`** - columns and the
+  uncategorized section are not sortable. `useSortable` would make them focusable
+  buttons wrapping every control they contain.
 - ✅ **Unified API** - All components now use @dnd-kit/react (no more API mixing)
 - ⚠️ **Target Group** - Get targetGroup from `target.data.group`, NOT from `targetTask.backlogCategoryId`
 - ⚠️ **Moved Task Updates** - ALWAYS update BOTH position AND backlogCategoryId for moved tasks

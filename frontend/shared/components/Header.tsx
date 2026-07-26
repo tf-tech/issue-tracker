@@ -31,7 +31,7 @@ export function Header({ board, boards, allTags, view, onViewChange, onTaskSelec
               className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
                 view === 'board'
                   ? 'bg-white dark:bg-gray-600 text-gray-900 dark:text-white shadow-sm'
-                  : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
+                  : 'text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white'
               }`}
             >
               Board
@@ -41,7 +41,7 @@ export function Header({ board, boards, allTags, view, onViewChange, onTaskSelec
               className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
                 view === 'backlog'
                   ? 'bg-white dark:bg-gray-600 text-gray-900 dark:text-white shadow-sm'
-                  : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
+                  : 'text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white'
               }`}
             >
               Backlog
@@ -51,7 +51,7 @@ export function Header({ board, boards, allTags, view, onViewChange, onTaskSelec
               className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
                 view === 'archive'
                   ? 'bg-white dark:bg-gray-600 text-gray-900 dark:text-white shadow-sm'
-                  : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
+                  : 'text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white'
               }`}
             >
               Archive

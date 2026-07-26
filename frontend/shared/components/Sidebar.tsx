@@ -211,6 +211,7 @@ export function Sidebar({
       {/* Mobile toggle button */}
       <button
         onClick={onToggle}
+        aria-label={isOpen ? 'Close navigation' : 'Open navigation'}
         className="fixed top-4 left-4 z-50 md:hidden bg-white dark:bg-gray-800 p-2 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700"
       >
         <svg

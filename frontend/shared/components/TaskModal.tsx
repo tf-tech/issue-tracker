@@ -113,6 +113,7 @@ export function TaskModal({ task, isOpen, onClose, onUpdate, onDelete }: TaskMod
             )}
             <button
               onClick={onClose}
+              aria-label="Close dialog"
               className="ml-4 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-colors"
             >
               <svg

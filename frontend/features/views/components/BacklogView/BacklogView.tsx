@@ -13,7 +13,7 @@ import { TaskModal, CreateTaskModal, ConfirmDialog } from '@/shared/components';
 import { categoryService } from '@/features/backlog-categories/services/category-service';
 import { logger } from '@/shared/utils/logger';
 import { CollisionPriority } from '@dnd-kit/abstract';
-import { DragDropProvider } from '@dnd-kit/react';
+import { DragDropProvider, useDroppable } from '@dnd-kit/react';
 import { useSortable } from '@dnd-kit/react/sortable';
 import { move } from '@dnd-kit/helpers';
 import { defaultPreset, PointerSensor, KeyboardSensor } from '@dnd-kit/dom';
@@ -53,7 +53,7 @@ const SortableTask = memo(function SortableTask({
 }: PropsWithChildren<SortableTaskProps>) {
   const DRAGGING_OPACITY = 0.5;
   const group = categoryId || 'uncategorized';
-  const { ref, isDragging } = useSortable({
+  const { ref, handleRef, isDragging } = useSortable({
     id: task.id,
     group,
     accept: 'task',
@@ -74,6 +74,7 @@ const SortableTask = memo(function SortableTask({
       <TaskCardView
         task={task}
         isDragging={isDragging}
+        dragHandleRef={handleRef as React.Ref<HTMLButtonElement>}
         onClick={() => onTaskClick(task)}
         actionButton={{
           label: 'To Todo',
@@ -128,12 +129,12 @@ const UncategorizedContainer = memo(function UncategorizedContainer({
   onTaskUpdate,
   onTaskDelete,
 }: PropsWithChildren<UncategorizedContainerProps>) {
-  const { ref } = useSortable({
+  // A drop target, not a draggable — see the note in Column.tsx
+  const { ref } = useDroppable({
     id: 'uncategorized',
     accept: 'task',
     collisionPriority: CollisionPriority.Low,
     type: 'uncategorized',
-    index: 9999, // Always last
     data: { type: 'uncategorized', group: 'uncategorized' },
   });
 
@@ -173,7 +174,7 @@ const UncategorizedContainer = memo(function UncategorizedContainer({
             />
           ))
         ) : (
-          <p className="text-sm text-gray-400 dark:text-gray-500 text-center py-4">
+          <p className="text-sm text-gray-600 dark:text-gray-400 text-center py-4">
             No uncategorized tasks. Click &quot;+ Task&quot; to create one.
           </p>
         )}
@@ -315,7 +316,7 @@ const SortableCategory = memo(function SortableCategory({
         ))}
 
         {tasks.length === 0 && (
-          <div className="text-center py-8 text-gray-400 dark:text-gray-500 text-sm">
+          <div className="text-center py-8 text-gray-600 dark:text-gray-400 text-sm">
             No tasks in this category
           </div>
         )}
@@ -708,7 +709,7 @@ export function BacklogView({
       {categories.length === 0 && uncategorizedTasks.length === 0 && (
         <div className="bg-white/50 dark:bg-gray-800/50 rounded-2xl p-12 backdrop-blur-sm border border-gray-200 dark:border-gray-700 text-center">
           <p className="text-gray-500 dark:text-gray-400">No categories or tasks in backlog</p>
-          <p className="text-sm text-gray-400 dark:text-gray-500 mt-1">
+          <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
             Create a category to get started
           </p>
         </div>

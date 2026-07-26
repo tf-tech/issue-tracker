@@ -52,7 +52,7 @@ A modern, full-stack issue tracking application built with Kotlin Spring Boot (b
 #### Board View (Kanban)
 
 - **4 columns:** To Do, In Progress, Ready for Deployment, Done
-- **Drag & Drop:** Move tasks between columns with mouse, touch, or keyboard
+- **Drag & Drop:** Move tasks by their handle — with mouse, touch, or keyboard
 - **Position tracking:** Tasks maintain order within columns
 - **Visual feedback:** Hover states, drag overlays, smooth animations
 - **Accessibility:** Full keyboard navigation, screen reader support
@@ -69,7 +69,7 @@ A modern, full-stack issue tracking application built with Kotlin Spring Boot (b
 
 - **Filtered View:** Shows tasks that have been in DONE status for >7 days
 - **Search:** Filter archived tasks by title, description, or tags
-- **Restore:** Move tasks back to active columns by changing status
+- **Restore:** Bring a task back to To Do with the Restore action on its card
 - **Clean History:** Keep active boards focused on current work
 - **Note:** Archive is a view filter, not a separate storage - tasks remain in DONE status
 

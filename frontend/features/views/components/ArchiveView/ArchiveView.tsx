@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { Task, UpdateTaskRequest } from '@/types';
+import { TASK_STATUS } from '@/shared/constants/app-constants';
 import { filterArchivableTasks } from '@/features/task-management/services/task-filters';
 import { TaskCardView } from '../TaskCardView';
 import { TaskModal } from '@/shared/components';
@@ -82,6 +83,23 @@ export function ArchiveView({ tasks, onUpdateTask, onDeleteTask }: ArchiveViewPr
                   task={task}
                   isDragging={false}
                   onClick={() => setSelectedTask(task)}
+                  actionButton={{
+                    label: 'Restore',
+                    onClick: () => onUpdateTask(task.id, { status: TASK_STATUS.TODO }),
+                    icon: (
+                      <svg
+                        className="w-3 h-3"
+                        fill="none"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth="2"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                      >
+                        <path d="M3 10h10a5 5 0 015 5v2M3 10l4-4M3 10l4 4" />
+                      </svg>
+                    ),
+                  }}
                 />
               </div>
               <div className="text-xs text-gray-500 dark:text-gray-400 mt-2">
