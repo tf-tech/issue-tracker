@@ -16,6 +16,7 @@ dependencyResolutionManagement {
             version("spring-dependency-management", "1.1.7")
             version("jib", "3.4.4")
             version("flyway", "11.1.0")
+            version("mcp", "0.18.3")
 
             // Plugins
             plugin("kotlin-jvm", "org.jetbrains.kotlin.jvm").versionRef("kotlin")
@@ -56,6 +57,12 @@ dependencyResolutionManagement {
             // Libraries - Embedded PostgreSQL (no Docker required)
             library("embedded-postgres", "io.zonky.test", "embedded-postgres").version("2.1.0")
 
+            // Libraries - Model Context Protocol
+            // The 0.18.x line targets spring-webflux 6.2.x, matching Spring Boot 3.4.
+            // Later releases moved to the org.springframework.ai group and require Boot 4.1.
+            library("mcp-spring-webflux", "io.modelcontextprotocol.sdk", "mcp-spring-webflux").versionRef("mcp")
+            library("mcp-json-jackson2", "io.modelcontextprotocol.sdk", "mcp-json-jackson2").versionRef("mcp")
+
             // Bundles
             bundle("spring-boot-starters", listOf(
                 "spring-boot-starter-webflux",
@@ -68,6 +75,11 @@ dependencyResolutionManagement {
                 "r2dbc-postgresql",
                 "r2dbc-h2",
                 "r2dbc-pool"
+            ))
+
+            bundle("mcp", listOf(
+                "mcp-spring-webflux",
+                "mcp-json-jackson2"
             ))
 
             bundle("kotlin-core", listOf(

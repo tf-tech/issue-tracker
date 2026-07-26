@@ -16,6 +16,9 @@ dependencies {
     // R2DBC Database Drivers (using bundle)
     runtimeOnly(libs.bundles.r2dbc.drivers)
 
+    // Model Context Protocol server (Streamable HTTP over WebFlux)
+    implementation(libs.bundles.mcp)
+
     // Flyway for database migrations (uses JDBC)
     implementation(libs.flyway.core)
     implementation(libs.flyway.database.postgresql)

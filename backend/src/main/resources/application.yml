@@ -11,6 +11,22 @@ server:
     include-message: always
     include-binding-errors: always
 
+# Model Context Protocol endpoint (see docs/MCP.md)
+mcp:
+  enabled: true
+  endpoint: /mcp
+  # A request without an Origin header passes; one with an origin outside this list is
+  # rejected with 403. Non-browser MCP clients usually send no origin at all.
+  allowed-origins: "http://localhost:*,http://127.0.0.1:*"
+  # Requests whose Host header is outside this list are rejected with 421.
+  # Leave empty to disable host checking, e.g. behind a reverse proxy.
+  # Quoted because the IPv6 entry would otherwise read as a YAML flow sequence.
+  allowed-hosts: "localhost:*,127.0.0.1:*,[::1]:*"
+  # Empty means no authentication. Set MCP_AUTH_TOKEN to require a bearer token.
+  auth-token: ${MCP_AUTH_TOKEN:}
+  # Ask the user before executing destructive tools.
+  require-confirmation: true
+
 management:
   endpoints:
     web:
