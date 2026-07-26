@@ -24,18 +24,6 @@ describe('TaskService', () => {
     vi.clearAllMocks();
   });
 
-  describe('getAllTasks', () => {
-    it('should fetch all tasks from repository', async () => {
-      const mockTasks = [mockTask];
-      vi.spyOn(taskRepository, 'getAll').mockResolvedValue(mockTasks);
-
-      const result = await taskService.getAllTasks();
-
-      expect(result).toEqual(mockTasks);
-      expect(taskRepository.getAll).toHaveBeenCalledOnce();
-    });
-  });
-
   describe('getTasksByBoardId', () => {
     it('should fetch tasks for a specific board', async () => {
       const mockTasks = [mockTask];

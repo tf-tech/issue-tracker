@@ -12,7 +12,6 @@ describe('BoardService', () => {
     name: 'Test Board',
     description: 'Test Description',
     createdAt: '2024-01-01T00:00:00Z',
-    updatedAt: '2024-01-01T00:00:00Z',
   };
 
   beforeEach(() => {
@@ -102,14 +101,15 @@ describe('BoardService', () => {
       await expect(boardService.updateBoard('1', updates)).rejects.toThrow(ValidationError);
     });
 
-    it('should allow updates without name validation if name not provided', async () => {
-      const updates = { description: 'New description' };
+    it('should update the description alongside the required name', async () => {
+      const updates = { name: 'Test Board', description: 'New description' };
       vi.spyOn(boardRepository, 'update').mockResolvedValue({
         ...mockBoard,
         ...updates,
       });
 
       await expect(boardService.updateBoard('1', updates)).resolves.toBeDefined();
+      expect(boardRepository.update).toHaveBeenCalledWith('1', updates);
     });
   });
 

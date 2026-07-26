@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback, useRef, memo } from 'react';
 import type { PropsWithChildren } from 'react';
 import { Task, TaskStatus, BacklogCategory } from '@/types';
+import { TASK_STATUS } from '@/shared/constants/app-constants';
 import { TaskCardView } from '../TaskCardView';
 import { TaskModal, CreateTaskModal, ConfirmDialog } from '@/shared/components';
 import { backlogCategoryApi } from '@/lib/api';
@@ -67,7 +68,7 @@ const SortableTask = memo(function SortableTask({
         onClick={() => onTaskClick(task)}
         actionButton={{
           label: 'To Todo',
-          onClick: () => onTaskUpdate(task.id, { status: TaskStatus.TODO }),
+          onClick: () => onTaskUpdate(task.id, { status: TASK_STATUS.TODO }),
           icon: (
             <svg
               className="w-3 h-3"
@@ -367,7 +368,7 @@ export function BacklogView({
     }
 
     const backlogTasks = tasks
-      .filter(task => task.status === TaskStatus.BACKLOG)
+      .filter(task => task.status === TASK_STATUS.BACKLOG)
       .sort((a, b) => a.position - b.position);
 
     const organized: Record<string, Task[]> = { uncategorized: [] };
@@ -726,7 +727,7 @@ export function BacklogView({
           setSelectedCategoryId(undefined);
         }}
         onCreate={handleCreateTask}
-        defaultStatus={TaskStatus.BACKLOG}
+        defaultStatus={TASK_STATUS.BACKLOG}
       />
 
       <ConfirmDialog

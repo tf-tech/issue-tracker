@@ -3,6 +3,7 @@
 import { useState, memo } from 'react';
 import type { PropsWithChildren } from 'react';
 import { Task, TaskStatus } from '@/types';
+import { TASK_STATUS } from '@/shared/constants/app-constants';
 import { TaskCardView } from '../TaskCardView';
 import { useSortable } from '@dnd-kit/react/sortable';
 import { CollisionPriority } from '@dnd-kit/abstract';
@@ -43,10 +44,10 @@ const SortableTask = memo(function SortableTask({
         isDragging={isDragging}
         onClick={onTaskClick ? () => onTaskClick(task) : undefined}
         actionButton={
-          status === TaskStatus.TODO
+          status === TASK_STATUS.TODO
             ? {
                 label: 'To Backlog',
-                onClick: () => onTaskUpdate(task.id, { status: TaskStatus.BACKLOG }),
+                onClick: () => onTaskUpdate(task.id, { status: TASK_STATUS.BACKLOG }),
                 icon: (
                   <svg
                     className="w-3 h-3"

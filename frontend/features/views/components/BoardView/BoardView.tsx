@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { Board, Task, TaskStatus } from '@/types';
+import { TASK_STATUS } from '@/shared/constants/app-constants';
 import { Column } from './Column';
 import { DragDropProvider } from '@dnd-kit/react';
 import type { DragDropEventHandlers } from '@dnd-kit/react';
@@ -18,10 +19,10 @@ interface BoardViewProps {
 }
 
 const COLUMNS = [
-  { status: TaskStatus.TODO, title: 'To Do', color: 'blue' },
-  { status: TaskStatus.IN_PROGRESS, title: 'In Progress', color: 'yellow' },
-  { status: TaskStatus.READY_FOR_DEPLOYMENT, title: 'Ready for Deployment', color: 'purple' },
-  { status: TaskStatus.DONE, title: 'Done', color: 'green' },
+  { status: TASK_STATUS.TODO, title: 'To Do', color: 'blue' },
+  { status: TASK_STATUS.IN_PROGRESS, title: 'In Progress', color: 'yellow' },
+  { status: TASK_STATUS.READY_FOR_DEPLOYMENT, title: 'Ready for Deployment', color: 'purple' },
+  { status: TASK_STATUS.DONE, title: 'Done', color: 'green' },
 ];
 
 const sensors = [PointerSensor, KeyboardSensor];
@@ -46,16 +47,16 @@ export function BoardView({ tasks, onCreateTask, onUpdateTask, onDeleteTask }: B
     archiveThresholdDate.setDate(archiveThresholdDate.getDate() - ARCHIVE_THRESHOLD_DAYS);
 
     const organized: Record<TaskStatus, Task[]> = {
-      [TaskStatus.BACKLOG]: [],
-      [TaskStatus.TODO]: [],
-      [TaskStatus.IN_PROGRESS]: [],
-      [TaskStatus.READY_FOR_DEPLOYMENT]: [],
-      [TaskStatus.DONE]: [],
+      [TASK_STATUS.BACKLOG]: [],
+      [TASK_STATUS.TODO]: [],
+      [TASK_STATUS.IN_PROGRESS]: [],
+      [TASK_STATUS.READY_FOR_DEPLOYMENT]: [],
+      [TASK_STATUS.DONE]: [],
     };
 
     tasks.forEach(task => {
       // Hide Done tasks older than 7 days
-      if (task.status === TaskStatus.DONE) {
+      if (task.status === TASK_STATUS.DONE) {
         const taskDate = new Date(task.updatedAt);
         if (taskDate < archiveThresholdDate) {
           return;
@@ -65,7 +66,7 @@ export function BoardView({ tasks, onCreateTask, onUpdateTask, onDeleteTask }: B
     });
 
     // Sort by position
-    Object.values(TaskStatus).forEach(status => {
+    Object.values(TASK_STATUS).forEach(status => {
       organized[status].sort((a, b) => a.position - b.position);
     });
 

@@ -1,55 +1,80 @@
 import { taskRepository } from '../../task-management/services/task-repository';
-import { parseSearchQuery, toSearchQuery } from './query-parser';
 import { MIN_SEARCH_QUERY_LENGTH } from '../../../shared/constants/app-constants';
-import type { SearchQuery } from '../types/search.types';
 import type { Task } from '../../task-management/types/task.types';
 
 /**
- * Service for search business logic
+ * A search request as assembled by the search UI.
+ *
+ * `boardId` is a board UUID, not a board name — the caller resolves the name
+ * shown in a chip to its ID before searching.
+ */
+export interface TaskSearchRequest {
+  text: string;
+  boardId?: string;
+  tags?: string[];
+  statuses?: string[];
+}
+
+/**
+ * Service for search business logic.
+ *
+ * Picks the matching backend endpoint and applies the filters the API does not
+ * support (tags, status) on the client.
  */
 export class SearchService {
   /**
-   * Searches tasks with query string (supports chips)
+   * Searches tasks. Returns an empty list when the request would match
+   * everything — i.e. no usable free text and no filters to narrow it down.
    */
-  async searchTasks(queryString: string, boardId?: string): Promise<Task[]> {
-    if (!this.isValidQuery(queryString)) {
+  async searchTasks(request: TaskSearchRequest): Promise<Task[]> {
+    const text = request.text.trim();
+    const hasSearchableText = text.length >= MIN_SEARCH_QUERY_LENGTH;
+    const hasFilters = Boolean(request.tags?.length) || Boolean(request.statuses?.length);
+
+    if (!hasSearchableText && !hasFilters) {
       return [];
     }
 
-    const parsed = parseSearchQuery(queryString);
-    const searchQuery = toSearchQuery(parsed);
-
-    // Use board from chip if available, otherwise use provided boardId
-    const targetBoardId = searchQuery.board || boardId;
-
-    // Perform search
-    const results = await taskRepository.search(searchQuery.text || queryString, targetBoardId);
-
-    // Apply client-side filtering for tags and status
-    return this.filterResults(results, searchQuery);
+    const results = await this.fetchCandidates(text, hasSearchableText, request.boardId);
+    return this.applyFilters(results, request);
   }
 
   /**
-   * Validates search query
+   * Fetches the result set the filters are applied to:
+   * - free text, board given    → board-scoped search
+   * - free text, no board       → global search
+   * - filters only, board given → all tasks of that board
+   * - filters only, no board    → nothing to scope to
    */
-  private isValidQuery(query: string): boolean {
-    return query.trim().length >= MIN_SEARCH_QUERY_LENGTH;
+  private async fetchCandidates(
+    text: string,
+    hasSearchableText: boolean,
+    boardId?: string
+  ): Promise<Task[]> {
+    if (hasSearchableText) {
+      return taskRepository.search(text, boardId);
+    }
+    if (boardId) {
+      return taskRepository.getByBoardId(boardId);
+    }
+    return [];
   }
 
   /**
-   * Filters search results by tags and status (client-side)
+   * Filters by tags and status on the client — the search API supports neither.
+   * Tag matching is case-insensitive, status values are compared exactly.
    */
-  private filterResults(tasks: Task[], query: SearchQuery): Task[] {
+  private applyFilters(tasks: Task[], request: TaskSearchRequest): Task[] {
     let filtered = tasks;
 
-    // Filter by tags
-    if (query.tags && query.tags.length > 0) {
-      filtered = filtered.filter(task => query.tags!.some(tag => task.tags.includes(tag)));
+    if (request.tags?.length) {
+      const wanted = request.tags.map(tag => tag.toLowerCase());
+      filtered = filtered.filter(task => task.tags.some(tag => wanted.includes(tag.toLowerCase())));
     }
 
-    // Filter by status
-    if (query.status) {
-      filtered = filtered.filter(task => task.status === query.status);
+    if (request.statuses?.length) {
+      const wanted = request.statuses;
+      filtered = filtered.filter(task => wanted.includes(task.status));
     }
 
     return filtered;

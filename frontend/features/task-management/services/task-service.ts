@@ -9,13 +9,6 @@ import type { Task, CreateTaskRequest, UpdateTaskRequest } from '../types/task.t
  */
 export class TaskService {
   /**
-   * Gets all tasks
-   */
-  async getAllTasks(): Promise<Task[]> {
-    return taskRepository.getAll();
-  }
-
-  /**
    * Gets tasks by board ID
    */
   async getTasksByBoardId(boardId: string): Promise<Task[]> {

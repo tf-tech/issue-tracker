@@ -20,34 +20,35 @@ export class CategoryRepository {
    * Fetches all categories for a board
    */
   async getByBoardId(boardId: string): Promise<BacklogCategory[]> {
-    return this.fetchWithRetry<BacklogCategory[]>(`/categories?boardId=${boardId}`);
+    return this.fetchWithRetry<BacklogCategory[]>(`/boards/${boardId}/backlog-categories`);
   }
 
   /**
-   * Creates a new category
+   * Creates a new category on the board it belongs to
    */
   async create(category: CreateCategoryRequest): Promise<BacklogCategory> {
-    return this.fetchApi<BacklogCategory>('/categories', {
+    const { boardId, ...payload } = category;
+    return this.fetchApi<BacklogCategory>(`/boards/${boardId}/backlog-categories`, {
       method: 'POST',
-      body: JSON.stringify(category),
+      body: JSON.stringify(payload),
     });
   }
 
   /**
-   * Updates a category
+   * Applies a partial update to a category
    */
   async update(id: string, updates: UpdateCategoryRequest): Promise<BacklogCategory> {
-    return this.fetchApi<BacklogCategory>(`/categories/${id}`, {
-      method: 'PUT',
+    return this.fetchApi<BacklogCategory>(`/backlog-categories/${id}`, {
+      method: 'PATCH',
       body: JSON.stringify(updates),
     });
   }
 
   /**
-   * Deletes a category
+   * Deletes a category — tasks assigned to it become uncategorized
    */
   async delete(id: string): Promise<void> {
-    return this.fetchApi<void>(`/categories/${id}`, {
+    return this.fetchApi<void>(`/backlog-categories/${id}`, {
       method: 'DELETE',
     });
   }

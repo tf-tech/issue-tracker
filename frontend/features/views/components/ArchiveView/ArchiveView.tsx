@@ -1,7 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import { Task, TaskStatus } from '@/types';
+import { Task } from '@/types';
+import { TASK_STATUS } from '@/shared/constants/app-constants';
 import { TaskCardView } from '../TaskCardView';
 import { TaskModal } from '@/shared/components';
 
@@ -42,7 +43,7 @@ export function ArchiveView({ tasks, onUpdateTask, onDeleteTask }: ArchiveViewPr
 
   const completedTasks = tasks
     .filter(task => {
-      if (task.status !== TaskStatus.DONE) return false;
+      if (task.status !== TASK_STATUS.DONE) return false;
       const taskDate = new Date(task.updatedAt);
       return taskDate < archiveThresholdDate; // Only show if older than threshold
     })

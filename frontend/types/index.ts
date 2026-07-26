@@ -1,65 +1,30 @@
-export interface Board {
-  id: string;
-  name: string;
-  description?: string;
-  createdAt: string;
-}
+/**
+ * Shared type barrel.
+ *
+ * The types themselves live with the feature that owns them; this module only
+ * re-exports them so cross-feature consumers have a single import path.
+ */
 
-export interface Task {
-  id: string;
-  boardId: string;
-  title: string;
-  description: string;
-  status: TaskStatus;
-  position: number;
-  tags: string[];
-  backlogCategoryId?: string | null;
-  createdAt: string;
-  updatedAt: string;
-}
+export type { TaskStatus } from '@/shared/constants/app-constants';
 
-export enum TaskStatus {
-  BACKLOG = 'BACKLOG',
-  TODO = 'TODO',
-  IN_PROGRESS = 'IN_PROGRESS',
-  READY_FOR_DEPLOYMENT = 'READY_FOR_DEPLOYMENT',
-  DONE = 'DONE',
-}
+export type {
+  Task,
+  CreateTaskRequest,
+  UpdateTaskRequest,
+} from '@/features/task-management/types/task.types';
 
-export interface CreateTaskRequest {
-  boardId: string;
-  title: string;
-  description?: string;
-  status?: TaskStatus;
-  position?: number;
-  tags?: string[];
-  backlogCategoryId?: string;
-}
+export type {
+  Board,
+  CreateBoardRequest,
+  UpdateBoardRequest,
+} from '@/features/board-management/types/board.types';
 
-export interface UpdateTaskRequest {
-  title?: string;
-  description?: string;
-  status?: TaskStatus;
-  position?: number;
-  tags?: string[];
-  backlogCategoryId?: string | null;
-}
+export type {
+  BacklogCategory,
+  UpdateCategoryRequest as UpdateBacklogCategoryRequest,
+} from '@/features/backlog-categories/types/category.types';
 
-export interface BacklogCategory {
-  id: string;
-  boardId: string;
-  name: string;
-  position: number;
-  createdAt: string;
-  updatedAt: string;
-}
+import type { CreateCategoryRequest } from '@/features/backlog-categories/types/category.types';
 
-export interface CreateBacklogCategoryRequest {
-  name: string;
-  position?: number;
-}
-
-export interface UpdateBacklogCategoryRequest {
-  name?: string;
-  position?: number;
-}
+/** Category creation payload for callers that pass the board ID separately. */
+export type CreateBacklogCategoryRequest = Omit<CreateCategoryRequest, 'boardId'>;

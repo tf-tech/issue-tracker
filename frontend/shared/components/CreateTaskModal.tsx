@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { TaskStatus } from '@/types';
+import { TASK_STATUS } from '@/shared/constants/app-constants';
 
 interface CreateTaskModalProps {
   isOpen: boolean;
@@ -14,7 +15,7 @@ export function CreateTaskModal({
   isOpen,
   onClose,
   onCreate,
-  defaultStatus = TaskStatus.BACKLOG,
+  defaultStatus = TASK_STATUS.BACKLOG,
 }: CreateTaskModalProps) {
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');

@@ -20,6 +20,7 @@ describe('task-filters', () => {
     {
       id: '1',
       title: 'Task 1',
+      description: '',
       status: TASK_STATUS.TODO,
       position: 2,
       tags: [],
@@ -30,6 +31,7 @@ describe('task-filters', () => {
     {
       id: '2',
       title: 'Task 2',
+      description: '',
       status: TASK_STATUS.DONE,
       position: 1,
       tags: [],
@@ -40,6 +42,7 @@ describe('task-filters', () => {
     {
       id: '3',
       title: 'Task 3',
+      description: '',
       status: TASK_STATUS.IN_PROGRESS,
       position: 0,
       tags: [],
@@ -51,6 +54,7 @@ describe('task-filters', () => {
     {
       id: '4',
       title: 'Task 4',
+      description: '',
       status: TASK_STATUS.DONE,
       position: 3,
       tags: [],

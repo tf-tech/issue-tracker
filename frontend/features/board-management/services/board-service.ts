@@ -35,9 +35,7 @@ export class BoardService {
    * Updates a board with validation
    */
   async updateBoard(id: string, updates: UpdateBoardRequest): Promise<Board> {
-    if (updates.name !== undefined) {
-      this.validateBoardName(updates.name);
-    }
+    this.validateBoardName(updates.name);
     return boardRepository.update(id, updates);
   }
 

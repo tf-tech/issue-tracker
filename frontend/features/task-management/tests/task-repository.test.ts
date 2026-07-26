@@ -32,19 +32,19 @@ describe('TaskRepository', () => {
     vi.restoreAllMocks();
   });
 
-  describe('getAll', () => {
-    it('should fetch all tasks successfully', async () => {
+  describe('getByBoardId', () => {
+    it('should fetch tasks by board ID', async () => {
       const mockTasks = [mockTask];
       fetchMock.mockResolvedValue({
         ok: true,
         text: async () => JSON.stringify(mockTasks),
       });
 
-      const result = await repository.getAll();
+      const result = await repository.getByBoardId('board1');
 
       expect(result).toEqual(mockTasks);
       expect(fetchMock).toHaveBeenCalledWith(
-        '/api/tasks',
+        '/api/boards/board1/tasks',
         expect.objectContaining({
           headers: expect.objectContaining({
             'Content-Type': 'application/json',
@@ -62,28 +62,13 @@ describe('TaskRepository', () => {
           text: async () => JSON.stringify([mockTask]),
         });
 
-      const promise = repository.getAll();
+      const promise = repository.getByBoardId('board1');
       await vi.runAllTimersAsync();
 
       const result = await promise;
 
       expect(result).toEqual([mockTask]);
       expect(fetchMock).toHaveBeenCalledTimes(3);
-    });
-  });
-
-  describe('getByBoardId', () => {
-    it('should fetch tasks by board ID', async () => {
-      const mockTasks = [mockTask];
-      fetchMock.mockResolvedValue({
-        ok: true,
-        text: async () => JSON.stringify(mockTasks),
-      });
-
-      const result = await repository.getByBoardId('board1');
-
-      expect(result).toEqual(mockTasks);
-      expect(fetchMock).toHaveBeenCalledWith('/api/tasks?boardId=board1', expect.any(Object));
     });
   });
 
@@ -102,7 +87,7 @@ describe('TaskRepository', () => {
   });
 
   describe('create', () => {
-    it('should create a new task', async () => {
+    it('should post to the board the task belongs to, without boardId in the body', async () => {
       const createRequest: CreateTaskRequest = {
         title: 'New Task',
         status: TASK_STATUS.TODO,
@@ -118,17 +103,17 @@ describe('TaskRepository', () => {
 
       expect(result).toEqual(mockTask);
       expect(fetchMock).toHaveBeenCalledWith(
-        '/api/tasks',
+        '/api/boards/board1/tasks',
         expect.objectContaining({
           method: 'POST',
-          body: JSON.stringify(createRequest),
+          body: JSON.stringify({ title: 'New Task', status: TASK_STATUS.TODO, position: 0 }),
         })
       );
     });
   });
 
   describe('update', () => {
-    it('should update a task', async () => {
+    it('should patch a task', async () => {
       const updates = { title: 'Updated Task' };
       const updatedTask = { ...mockTask, ...updates };
       fetchMock.mockResolvedValue({
@@ -142,8 +127,25 @@ describe('TaskRepository', () => {
       expect(fetchMock).toHaveBeenCalledWith(
         '/api/tasks/1',
         expect.objectContaining({
-          method: 'PUT',
+          method: 'PATCH',
           body: JSON.stringify(updates),
+        })
+      );
+    });
+
+    it('should send an explicit null to detach a task from its category', async () => {
+      fetchMock.mockResolvedValue({
+        ok: true,
+        text: async () => JSON.stringify(mockTask),
+      });
+
+      await repository.update('1', { position: 2, backlogCategoryId: null });
+
+      expect(fetchMock).toHaveBeenCalledWith(
+        '/api/tasks/1',
+        expect.objectContaining({
+          method: 'PATCH',
+          body: JSON.stringify({ position: 2, backlogCategoryId: null }),
         })
       );
     });
@@ -168,7 +170,7 @@ describe('TaskRepository', () => {
   });
 
   describe('search', () => {
-    it('should search tasks with query only', async () => {
+    it('should use the global endpoint when no board is given', async () => {
       const mockTasks = [mockTask];
       fetchMock.mockResolvedValue({
         ok: true,
@@ -178,10 +180,10 @@ describe('TaskRepository', () => {
       const result = await repository.search('test');
 
       expect(result).toEqual(mockTasks);
-      expect(fetchMock).toHaveBeenCalledWith('/api/tasks/search?q=test', expect.any(Object));
+      expect(fetchMock).toHaveBeenCalledWith('/api/tasks/search/global?q=test', expect.any(Object));
     });
 
-    it('should search tasks with query and board ID', async () => {
+    it('should use the board-scoped endpoint when a board is given', async () => {
       const mockTasks = [mockTask];
       fetchMock.mockResolvedValue({
         ok: true,
@@ -193,6 +195,20 @@ describe('TaskRepository', () => {
       expect(result).toEqual(mockTasks);
       expect(fetchMock).toHaveBeenCalledWith(
         '/api/tasks/search?q=test&boardId=board1',
+        expect.any(Object)
+      );
+    });
+
+    it('should encode special characters in the query', async () => {
+      fetchMock.mockResolvedValue({
+        ok: true,
+        text: async () => JSON.stringify([]),
+      });
+
+      await repository.search('a b&c');
+
+      expect(fetchMock).toHaveBeenCalledWith(
+        '/api/tasks/search/global?q=a+b%26c',
         expect.any(Object)
       );
     });
@@ -219,7 +235,7 @@ describe('TaskRepository', () => {
     it('should handle network errors', async () => {
       fetchMock.mockRejectedValue(new Error('Failed to fetch'));
 
-      const promise = repository.getAll();
+      const promise = repository.getByBoardId('board1');
       const errorPromise = promise.catch(() => {
         /* Expected to fail */
       });

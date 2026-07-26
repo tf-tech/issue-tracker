@@ -14,17 +14,10 @@ import type { Task, CreateTaskRequest, UpdateTaskRequest } from '../types/task.t
  */
 export class TaskRepository {
   /**
-   * Fetches all tasks with retry logic
-   */
-  async getAll(): Promise<Task[]> {
-    return this.fetchWithRetry<Task[]>('/tasks');
-  }
-
-  /**
-   * Fetches tasks by board ID
+   * Fetches all tasks of a board
    */
   async getByBoardId(boardId: string): Promise<Task[]> {
-    return this.fetchWithRetry<Task[]>(`/tasks?boardId=${boardId}`);
+    return this.fetchWithRetry<Task[]>(`/boards/${boardId}/tasks`);
   }
 
   /**
@@ -35,21 +28,22 @@ export class TaskRepository {
   }
 
   /**
-   * Creates a new task
+   * Creates a new task on the board it belongs to
    */
   async create(task: CreateTaskRequest): Promise<Task> {
-    return this.fetchApi<Task>('/tasks', {
+    const { boardId, ...payload } = task;
+    return this.fetchApi<Task>(`/boards/${boardId}/tasks`, {
       method: 'POST',
-      body: JSON.stringify(task),
+      body: JSON.stringify(payload),
     });
   }
 
   /**
-   * Updates an existing task
+   * Applies a partial update to a task
    */
   async update(id: string, updates: UpdateTaskRequest): Promise<Task> {
     return this.fetchApi<Task>(`/tasks/${id}`, {
-      method: 'PUT',
+      method: 'PATCH',
       body: JSON.stringify(updates),
     });
   }
@@ -64,14 +58,16 @@ export class TaskRepository {
   }
 
   /**
-   * Searches tasks by query
+   * Searches tasks — scoped to a board when a board ID is given, across all
+   * boards otherwise. The backend exposes these as two separate endpoints.
    */
   async search(query: string, boardId?: string): Promise<Task[]> {
     const params = new URLSearchParams({ q: query });
     if (boardId) {
       params.append('boardId', boardId);
+      return this.fetchWithRetry<Task[]>(`/tasks/search?${params.toString()}`);
     }
-    return this.fetchWithRetry<Task[]>(`/tasks/search?${params.toString()}`);
+    return this.fetchWithRetry<Task[]>(`/tasks/search/global?${params.toString()}`);
   }
 
   /**
