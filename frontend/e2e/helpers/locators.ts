@@ -1,5 +1,6 @@
 import type { Locator, Page } from '@playwright/test';
 import type { TaskStatus } from '../fixtures/api';
+import { grabPoint } from './drag';
 
 /**
  * Shared locators, so specs read as intent rather than as selector strings.
@@ -26,6 +27,20 @@ export function uncategorized(page: Page): Locator {
 /** A task card anywhere on the page, addressed by its title. */
 export function taskCard(page: Page, title: string): Locator {
   return page.locator(`[data-testid="task-card"][data-task-title="${title}"]`);
+}
+
+/**
+ * Opens a task's detail modal.
+ *
+ * The click has to be aimed at a spot the hover action button does not cover.
+ * On a board card that button overlaps even the heading, and because it stops
+ * propagation the click would move the task to the backlog instead of opening
+ * it — silently doing the wrong thing rather than failing.
+ */
+export async function openTask(page: Page, title: string): Promise<void> {
+  const card = taskCard(page, title);
+  const point = await grabPoint(card);
+  await page.mouse.click(point.x, point.y);
 }
 
 /**

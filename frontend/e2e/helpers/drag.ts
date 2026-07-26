@@ -44,7 +44,7 @@ interface Point {
  * points: the hover action button sits top-right and covers a varying share of
  * the card depending on how tall its content makes it.
  */
-async function grabPoint(locator: Locator): Promise<Point> {
+export async function grabPoint(locator: Locator): Promise<Point> {
   // elementFromPoint works in viewport coordinates and returns null for
   // anything scrolled out of view
   await locator.scrollIntoViewIfNeeded();

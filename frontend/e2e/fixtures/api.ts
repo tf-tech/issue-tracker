@@ -46,6 +46,14 @@ export class ApiClient {
     return response.json();
   }
 
+  async getBoard(id: string): Promise<ApiBoard> {
+    const response = await this.request.get(`/api/boards/${id}`);
+    if (!response.ok()) {
+      throw new Error(`Failed to load board: ${response.status()}`);
+    }
+    return response.json();
+  }
+
   async deleteBoard(id: string): Promise<void> {
     // Cascades to tasks and categories, so this is the only cleanup a test needs
     await this.request.delete(`/api/boards/${id}`);
