@@ -102,7 +102,9 @@ test.describe('Task management', () => {
     await taskCard(page, 'Round trip').getByRole('button', { name: 'To Backlog' }).click();
     await expectTaskState(api, board.id, 'Round trip', { status: 'BACKLOG' });
 
-    await page.getByRole('button', { name: 'Backlog' }).click();
+    // `exact` matters: without it this also matches the "To Backlog" button on a
+    // task card, and the click fails whenever a card is still on the board.
+    await page.getByRole('button', { name: 'Backlog', exact: true }).click();
     await taskCard(page, 'Round trip').hover();
     await taskCard(page, 'Round trip').getByRole('button', { name: 'To Todo' }).click();
 

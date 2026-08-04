@@ -65,6 +65,46 @@ export async function expectPositionStable(locator: Locator, label: string): Pro
   ).toBeLessThan(STABLE_TOLERANCE_PX);
 }
 
+/** A window this long without any shift means the page has stopped moving. */
+const QUIET_PERIOD_MS = 300;
+
+/** Giving up on quiet is fine — a busy page still gets measured, just noisily. */
+const QUIET_TIMEOUT_MS = 5000;
+
+/**
+ * Waits until the page stops shifting on its own.
+ *
+ * Without this the measurement starts while the initial render is still
+ * settling, and those late shifts are counted as if the action had caused them.
+ * On a fast machine they land before the observer starts and the test passes; on
+ * a slower CI runner they do not, which is what made this measurement flaky.
+ */
+async function waitForLayoutQuiet(page: Page): Promise<void> {
+  await page.evaluate(() => {
+    const state = { lastShiftAt: window.performance.now() };
+    (window as unknown as { __layoutQuiet: typeof state }).__layoutQuiet = state;
+
+    new PerformanceObserver(list => {
+      if (list.getEntries().length > 0) {
+        state.lastShiftAt = window.performance.now();
+      }
+    }).observe({ type: 'layout-shift', buffered: false });
+  });
+
+  const deadline = Date.now() + QUIET_TIMEOUT_MS;
+  while (Date.now() < deadline) {
+    const quietFor = await page.evaluate(
+      () =>
+        window.performance.now() -
+        (window as unknown as { __layoutQuiet: { lastShiftAt: number } }).__layoutQuiet.lastShiftAt
+    );
+    if (quietFor >= QUIET_PERIOD_MS) {
+      return;
+    }
+    await page.waitForTimeout(50);
+  }
+}
+
 /**
  * Records layout shifts while `action` runs.
  *
@@ -73,6 +113,8 @@ export async function expectPositionStable(locator: Locator, label: string): Pro
  * post-drop jump falls into.
  */
 export async function measureLayoutShift(page: Page, action: () => Promise<void>): Promise<number> {
+  await waitForLayoutQuiet(page);
+
   await page.evaluate(() => {
     const state = { total: 0 };
     (window as unknown as { __layoutShift: typeof state }).__layoutShift = state;
