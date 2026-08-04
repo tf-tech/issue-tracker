@@ -661,6 +661,7 @@ npm run test:coverage    # with coverage report
 itself; it only needs PostgreSQL on `localhost:5432`:
 
 ```bash
+docker compose -f compose.dev.yml up -d --wait   # start the database first
 cd frontend
 npm run test:e2e         # full suite
 npm run test:a11y        # accessibility checks only

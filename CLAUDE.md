@@ -664,6 +664,9 @@ sleep 8 && curl -s http://localhost:8080/api/boards | jq
 - The end-to-end suite starts the backend itself but needs PostgreSQL on
   `localhost:5432`; each test creates and removes its own board, so tests run in
   parallel and the sample data stays untouched
+- `docker compose -f compose.dev.yml up -d --wait` provides that database with the
+  credentials `application-dev.yml` expects. `--wait` blocks until the healthcheck
+  passes, so the suite never races the database startup
 - Vitest excludes `e2e/` — the two runners must not collect each other's specs
 
 ### Static Checks
