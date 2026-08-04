@@ -498,6 +498,22 @@ cd /Users/dennisfricke/Projekte/TFSolution/issue-tracker
 sleep 8 && curl -s http://localhost:8080/api/boards | jq
 ```
 
+### Deploy to the Raspberry Pi
+
+```bash
+./deploy/deploy.sh            # build for aarch64, ship over SSH, start the stack
+./deploy/deploy.sh --dry-run  # check prerequisites without changing anything
+```
+
+- Builds locally because the CI publishes `linux/amd64` only and can build nothing
+  unpushed; the Pi is `aarch64`.
+- Secrets are generated once into `~/issue-tracker/.env` on the target. Never rotate
+  them on redeploy — a new database password orphans the volume, a new MCP token
+  breaks configured clients.
+- `MCP_ALLOWED_HOSTS` must list every name the proxy forwards, otherwise the MCP
+  endpoint answers 421. The script derives it from `--public-host` plus the target IP.
+- See `deploy/README.md`.
+
 ### Add New Migration
 
 1. Create file: `backend/src/main/resources/db/migration/V{N}__{description}.sql`

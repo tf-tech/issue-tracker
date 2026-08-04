@@ -506,6 +506,17 @@ export JAVA_HOME=/path/to/java-21
 
 ## Production Deployment
 
+### Deploy to the Raspberry Pi
+
+```bash
+./deploy/deploy.sh
+```
+
+Builds the working tree for aarch64, streams the image to the Pi over SSH and runs it
+there as a Compose stack together with PostgreSQL and an nginx reverse proxy. Reachable
+afterwards at <http://issue-tracker.raspi01.local/>. Use `--dry-run` to see what would
+happen. Details in [deploy/README.md](deploy/README.md).
+
 ### Build for Production
 
 ```bash
@@ -678,6 +689,7 @@ see `.github/workflows/README.md`.
 - **FEATURES.md** - Detailed feature descriptions and workflows
 - **RELEASE.md** - Versioning scheme and release process
 - **docs/MCP.md** - MCP endpoint: tool catalogue, configuration, security
+- **deploy/README.md** - Deploying to the Raspberry Pi
 - **openapi.json** - Complete REST API specification (OpenAPI 3.0)
 - **.github/workflows/README.md** - CI/CD pipeline details
 
